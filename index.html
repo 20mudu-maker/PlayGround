@@ -13,7 +13,7 @@
 <div class="arena">
 <div class="side enemy"><small>相手</small><strong id="oppStatus">待機中</strong><div class="opp-hand" id="oppHand" aria-label="相手の手札"></div><div class="field"><div class="zones monster-zones" id="oppMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div><span class="card-info" id="oppCard">ZWｲﾚｳﾞﾝ自在天灼<br>ATK 2350 / DEF 311</span></div>
 <div class="center"><div class="controls"><button id="attackBtn">攻撃</button><button class="primary" id="nextBtn">ターン終了</button></div></div>
-<div class="side"><small>自分</small><strong id="myStatus">行動可能</strong><div class="field"><div class="zones monster-zones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div></div>
+<div class="side"><small>自分</small><strong id="myStatus">行動可能</strong><div class="field"><div class="zones monster-zones" id="myMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div></div>
 </div>
 <div class="log" id="log"></div>
 </div>
@@ -46,6 +46,17 @@ function render(){
    zone.textContent='モンスター';
   }
  });
+
+ [...$('#myMonsterZones').children].forEach((zone,index)=>{
+  const monster=state.myMonsters[index];
+  if(monster){
+   zone.classList.add('summoned');
+   zone.innerHTML=`${monster.name}<br>DEF ${monster.def}`;
+  }else{
+   zone.classList.remove('summoned');
+   zone.textContent='モンスター';
+  }
+ });
 }
 function checkWin(){
  if(state.lp[0]<=0||state.lp[1]<=0){
@@ -64,7 +75,8 @@ function reset(){
    {name:'モンスターカードB'},
    {name:'モンスターカードC'}
   ],
-  oppSummonedSlot:null
+  oppSummonedSlot:null,
+  myMonsters:[null,null,null,null]
  };
  locked=false;
  logEl.innerHTML='';
@@ -89,8 +101,12 @@ function startOpponentTurn(){
  },350);
  setTimeout(()=>{
   if(state.oppSummonedSlot===null)return;
-  const damage=state.oppCard.atk;state.lp[0]=Math.max(0,state.lp[0]-damage);
-  addLog(`相手：${state.oppCard.name}の攻撃！ あなたに${damage}ダメージ`);checkWin();
+  const myDefTotal=state.myMonsters.reduce((total,monster)=>total+(monster?.def||0),0);
+  const oppDefTotal=state.oppCard.def;
+  const damage=2350+myDefTotal+oppDefTotal;
+  state.oppCard.atk=damage;
+  state.lp[0]=Math.max(0,state.lp[0]-damage);
+  addLog(`相手：${state.oppCard.name}の攻撃！ 自分・相手フィールドDEF合計を加算して${damage}ダメージ`);checkWin();
   if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
   render();
  },900);
