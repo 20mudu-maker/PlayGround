@@ -98,7 +98,7 @@ function reset(){
 function startOpponentTurn(){
   locked=true;
   state.oppTurnCount++;
-  if(state.oppDeck.length>0&&state.oppHand.length<1){
+  if(state.oppDeck.length>0&&state.oppHand.length<2){
    const drawnCardIndex=Math.floor(Math.random()*state.oppDeck.length);
    state.oppHand.push(state.oppDeck.splice(drawnCardIndex,1)[0]);
   }
