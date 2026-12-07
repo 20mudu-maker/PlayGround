@@ -62,14 +62,25 @@ function checkWin(){
 }
 function reset(){
   const playerStarts=Math.random()<0.5;
+  const opponentDeck=[
+   {name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
+   {name:'ZVｾﾞｱﾙﾊﾞｰｻｽ',type:'spell'},
+   {name:'ZVｾﾞｱﾙﾊﾞｰｻｽ',type:'spell'}
+  ];
+  for(let i=opponentDeck.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [opponentDeck[i],opponentDeck[j]]=[opponentDeck[j],opponentDeck[i]];
+  }
+  const opponentHand=opponentDeck.splice(0,2);
+  opponentHand.push({name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'});
   state={
    turn:1,my:playerStarts,lp:[8000,8000],
    oppCard:{name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
-   oppHand:[
-    {name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
-    {name:'モンスターカードB'},
-    {name:'モンスターカードC'}
-   ],
+   oppDeck:opponentDeck,
+   oppHand:opponentHand,
+   oppTurnCount:0,
+   hopeSummoned:false,
+   hopeNegatedTurn:null,
    oppMonsters:[null,null,null,null],
    oppFieldSpell:{name:'ZVｾﾞｱﾙﾊﾞｰｻｽ'},
    slaveUsedTurn:null,
@@ -84,6 +95,7 @@ function reset(){
 
 function startOpponentTurn(){
   locked=true;
+  state.oppTurnCount++;
   render();
   setTimeout(()=>{
    const handIndex=state.oppHand.findIndex(card=>card.name===state.oppCard.name);
@@ -95,6 +107,21 @@ function startOpponentTurn(){
     render();
    }
   },350);
+  setTimeout(()=>{
+   if(state.oppTurnCount===3&&!state.hopeSummoned){
+    const hopeIndex=state.oppHand.findIndex(card=>card.name==='Z希望皇ホープ');
+    const slot=state.oppMonsters.findIndex(monster=>monster===null);
+    if(hopeIndex>=0&&slot>=0){
+     state.oppHand.splice(hopeIndex,1);
+     state.oppMonsters[slot]={name:'Z希望皇ホープ',atk:2500,def:2000};
+     state.hopeSummoned=true;
+     addLog('相手：デュエル中の3回目のターン！Z希望皇ホープを特殊召喚（ATK 2500 / DEF 2000）');
+     render();
+    }else if(hopeIndex>=0){
+     addLog('相手：モンスターゾーンが空いていないためZ希望皇ホープを特殊召喚できません');
+    }
+   }
+  },430);
   setTimeout(()=>{
    if(state.slaveUsedTurn===state.turn)return;
    const slot=state.oppMonsters.findIndex(monster=>monster===null);
@@ -140,6 +167,13 @@ function startOpponentTurn(){
 }
 $('#attackBtn').onclick=()=>{
  if(!state.my||locked)return;
+ const hope=state.oppMonsters.find(monster=>monster&&monster.name==='Z希望皇ホープ');
+ if(hope&&state.hopeNegatedTurn!==state.turn){
+  state.hopeNegatedTurn=state.turn;
+  addLog('Z希望皇ホープの効果！ あなたの攻撃を無効にした（ターンに1度）');
+  render();
+  return;
+ }
  const damage=1000;
  state.lp[1]=Math.max(0,state.lp[1]-damage);
  addLog(`攻撃！ 相手に${damage}ダメージ`);checkWin();render();
