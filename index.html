@@ -37,7 +37,7 @@ function hopeCard(){return {name:hopeName,atk:2500,def:2000,kind:'monster',hope:
 function fieldCard(){return {name:fieldName,kind:'spell',field:true}}
 function slaveToken(){return {name:'スレイブニール',atk:2000,def:2000,kind:'monster',token:false,normalSummon:true,special:false}}
 function starGundamCard(){return {name:starName,atk:1800,def:500,kind:'monster',special:false}}
-function busterDustCard(){return {name:busterDustName,atk:2300,def:0,kind:'monster',special:false,busterDust:true}}
+function busterDustCard(){return {name:busterDustName,atk:0,def:2300,kind:'monster',special:false,busterDust:true}}
 function card(){return specialCard()}
 function reset(){state={turn:1,my:true,lp:[8000,8000],deck:[20,20],zwRemaining:4,oppHand:[hopeCard(),fieldCard(),starGundamCard(),busterDustCard(),specialCard(),specialCard(),specialCard()],oppSummonTurn:0,oppElevenTurn:0,oppSlaveTurn:0,oppNormalSummon:0,oppAttacked:false,oppField:false,oppEffectsLocked:false,oppZVPlayedTurn:0,oppZVTokenUsed:false,hand:[hopeCard(),specialCard(),specialCard(),specialCard()],phase:'スタートフェイズ',started:false};selected=null;locked=false;game.classList.remove('locked');$('#oppLP').textContent=8000;$('#myLP').textContent=8000;$('#myDeck').textContent=20;$('#oppDeck').textContent=20;logEl.innerHTML='';document.querySelectorAll('.zone').forEach(z=>{z.classList.remove('card','set','faceup','opp-card');delete z.dataset.occupied;delete z.dataset.atk;delete z.dataset.def;delete z.dataset.name;delete z.dataset.special;delete z.dataset.attacked;});document.querySelectorAll('[data-side]').forEach(z=>z.textContent='');
 const first=Math.random()<.5;addLog(first?'あなたが先攻です':'相手が先攻です');addLog(first?'ドローフェイズ開始':'相手のターン開始');state.my=first;if(!first)setTimeout(oppTurn,900);else drawCard(false);render()}
