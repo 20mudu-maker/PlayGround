@@ -101,8 +101,20 @@ function startOpponentTurn(){
  },350);
  setTimeout(()=>{
   if(state.oppSummonedSlot===null)return;
-  const myDefTotal=state.myMonsters.reduce((total,monster)=>total+(monster?.def||0),0);
-  const oppDefTotal=state.oppCard.def;
+
+  const myMonsters=state.myMonsters.filter(Boolean);
+  const oppHasMonster=state.oppSummonedSlot!==null;
+  const hasFieldMonster=myMonsters.length>0||oppHasMonster;
+
+  if(!hasFieldMonster){
+   state.oppCard.atk=2350;
+   addLog('相手：フィールドDEF強化はフィールド上にモンスターがないため発動しません');
+   render();
+   return;
+  }
+
+  const myDefTotal=myMonsters.reduce((total,monster)=>total+(monster?.def||0),0);
+  const oppDefTotal=oppHasMonster?state.oppCard.def:0;
   const baseAtk=2350;
   const boostedAtk=baseAtk+myDefTotal+oppDefTotal;
   state.oppCard.atk=boostedAtk;
