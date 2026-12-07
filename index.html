@@ -88,7 +88,11 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
     if(starIndex>=0){const star=state.oppHand.splice(starIndex,1)[0];if(summon(star)){state.oppNormalSummon=1;state.oppSummonTurn=state.turn;addLog('相手：スターガンダムを通常召喚（ATK 1800 / DEF 500、通常召喚権 1/1 使用）');render();}}
    }
    monsters=oppMonsters();
-   if(state.oppPlan==='STAR_Z'&&monsters.some(z=>z.dataset.name===starName)&&oppSlot()){
+   if(state.oppPlan==='STAR_Z'&&!state.oppField){
+     const starFieldIndex=state.oppHand.findIndex(c=>c.field);
+     if(starFieldIndex>=0){const field=state.oppHand.splice(starFieldIndex,1)[0];state.oppField=true;const fieldZone=$('#oppBack .spell[data-side="opp"]');if(fieldZone){fieldZone.dataset.occupied='1';fieldZone.dataset.name=field.name;fieldZone.textContent=field.name;fieldZone.classList.add('card','set','opp-card')}addLog('相手：スターガンダムに続いてゼアルバーサスを発動');render();}
+    }
+    if(state.oppPlan==='STAR_Z'&&monsters.some(z=>z.dataset.name===starName)&&oppSlot()){
     const slave=slaveToken();
     if(summon(slave)){state.oppSlaveTurn=state.turn;addLog('相手：スターガンダムの展開でスレイブニールを召喚');render();
      monsters=oppMonsters();
