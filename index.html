@@ -74,7 +74,7 @@ function reset(){
    const j=Math.floor(Math.random()*(i+1));
    [opponentDeck[i],opponentDeck[j]]=[opponentDeck[j],opponentDeck[i]];
   }
-  const opponentHand=opponentDeck.splice(0,2);
+  const opponentHand=opponentDeck.splice(0,1);
   state={
    turn:1,my:playerStarts,lp:[8000,8000],
    oppCard:null,
@@ -98,7 +98,7 @@ function reset(){
 function startOpponentTurn(){
   locked=true;
   state.oppTurnCount++;
-  if(state.oppDeck.length>0&&state.oppHand.length<2){
+  if(state.oppDeck.length>0&&state.oppHand.length<1){
    const drawnCardIndex=Math.floor(Math.random()*state.oppDeck.length);
    state.oppHand.push(state.oppDeck.splice(drawnCardIndex,1)[0]);
   }
