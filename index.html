@@ -69,7 +69,7 @@ setTimeout(()=>{
  }
  if(state.oppField&&!state.oppZVTokenUsed&&state.turn>state.oppZVPlayedTurn){
   const slot=[...document.querySelectorAll('#oppMain .monster[data-side="opp"]')].find(z=>z.dataset.occupied!=='1');
-  if(slot){const token=slaveToken();slot.dataset.occupied='1';slot.dataset.atk=token.atk;slot.dataset.def=token.def;slot.dataset.name=token.name;slot.dataset.special='0';slot.textContent=`${token.name}\nATK ${token.atk} / DEF ${token.def}`;slot.classList.add('card','opponent-zone','monster','faceup','opp-card');state.oppZVTokenUsed=true;state.oppSummonTurn=state.turn;state.oppSlaveTurn=state.turn;addLog('相手：ZVの効果でスレイブニールトークン（ATK2000/DEF2000）を特殊召喚');render();}
+  if(slot){const token=slaveToken();slot.dataset.occupied='1';slot.dataset.atk=token.atk;slot.dataset.def=token.def;slot.dataset.name=token.name;slot.dataset.special='0';slot.textContent=`${token.name}\nATK ${token.atk} / DEF ${token.def}`;slot.classList.add('card','opponent-zone','monster','faceup','opp-card');state.oppZVTokenUsed=true;state.oppSummonTurn=state.turn;state.oppSlaveTurn=state.turn;addLog('相手：スレイブニールトークン（ATK2000/DEF2000）を召喚');render();}
  }
  if(!hasEleven&&!monsters.some(z=>z.dataset.name===hopeName)&&![...document.querySelectorAll('#oppMain .monster[data-side="opp"]')].some(z=>z.dataset.name==='スレイブニールトークン')){
   const slot=[...document.querySelectorAll('#oppMain .monster[data-side="opp"]')].find(z=>z.dataset.occupied!=='1');const eleven=state.oppHand.find(c=>c.special);
