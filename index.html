@@ -32,7 +32,7 @@ function render(){
   $('#phase').innerHTML=`ターン ${state.turn} · <b>${state.my?'あなたのターン':'相手のターン'}</b>`;
   $('#oppStatus').textContent=state.my?'待機中':'行動中';
   $('#oppHand').innerHTML=state.oppHand.map(card=>`<span class="hand-card" title="${card.name}">カード裏面</span>`).join('');
-  $('#oppCard').innerHTML=`${state.oppCard.name}<br>ATK ${state.oppCard.atk} / DEF ${state.oppCard.def}`;
+  $('#oppCard').innerHTML=state.oppCard?`${state.oppCard.name}<br>ATK ${state.oppCard.atk} / DEF ${state.oppCard.def}`:'';
   $('#myStatus').textContent=state.my?'行動可能':'待機中';
   $('#attackBtn').disabled=!state.my||locked;
   $('#nextBtn').disabled=!state.my||locked;
@@ -74,16 +74,17 @@ function reset(){
   const opponentHand=opponentDeck.splice(0,2);
   opponentHand.push({name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'});
   opponentHand.push({name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'});
+  opponentHand.push({name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'});
   state={
    turn:1,my:playerStarts,lp:[8000,8000],
-   oppCard:{name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
+   oppCard:null,
    oppDeck:opponentDeck,
    oppHand:opponentHand,
    oppTurnCount:0,
    hopeSummoned:false,
    hopeNegatedTurn:null,
    oppMonsters:[null,null,null,null],
-   oppFieldSpell:{name:'ZVｾﾞｱﾙﾊﾞｰｻｽ'},
+   oppFieldSpell:null,
    slaveUsedTurn:null,
    myMonsters:[null,null,null,null]
   };
@@ -99,6 +100,7 @@ function startOpponentTurn(){
   state.oppTurnCount++;
   render();
   setTimeout(()=>{
+   if(!state.oppCard)return;
    const handIndex=state.oppHand.findIndex(card=>card.name===state.oppCard.name);
    const slot=state.oppMonsters.findIndex(monster=>monster===null);
    if(handIndex>=0&&slot>=0){
