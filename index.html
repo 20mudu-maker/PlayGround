@@ -86,7 +86,7 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
    monsters=oppMonsters();
    if(state.oppPlan==='STAR_Z'&&state.oppNormalSummon<1&&!monsters.some(z=>z.dataset.name===starName)&&oppSlot()){
     const starIndex=state.oppHand.findIndex(c=>c.name===starName);
-    if(starIndex>=0){const star=state.oppHand.splice(starIndex,1)[0];if(summon(star)){state.oppNormalSummon=1;state.oppSummonTurn=state.turn;addLog('相手：スターガンダムを通常召喚（ATK 1800 / DEF 500、通常召喚権 1/1 使用）');render();}}
+    if(starIndex>=0){const star=state.oppHand.splice(starIndex,1)[0];if(summon(star)){state.oppNormalSummon=1;state.oppSummonTurn=state.turn;addLog('相手：スターガンダムを通常召喚（ATK 1800 / DEF 500、通常召喚権 1/1 使用）');const namedStarIndex=state.oppHand.findIndex(c=>c.kind==='monster'&&c.name.includes('スター')&&oppSlot());if(namedStarIndex>=0){const namedStar=state.oppHand.splice(namedStarIndex,1)[0];if(summon(namedStar)){addLog(`スターガンダムの召喚時効果：「スター」を含むモンスター「${namedStar.name}」を特殊召喚`)}}render();}}
    }
    monsters=oppMonsters();
    if(state.oppPlan==='STAR_Z'&&!state.oppField){
