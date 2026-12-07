@@ -35,7 +35,7 @@ function hopeCard(){return {name:hopeName,atk:2500,def:2000,kind:'monster',hope:
 function fieldCard(){return {name:fieldName,kind:'spell',field:true}}
 function slaveToken(){return {name:'スレイブニール',atk:2000,def:2000,kind:'monster',token:false,special:false}}
 function card(){return specialCard()}
-function reset(){state={turn:1,my:true,lp:[8000,8000],deck:[20,20],zwRemaining:4,oppHand:[hopeCard(),fieldCard(),specialCard(),specialCard(),specialCard()],oppSummonTurn:0,oppElevenTurn:0,oppSlaveTurn:0,oppAttacked:false,oppField:false,oppEffectsLocked:false,oppZVPlayedTurn:0,oppZVTokenUsed:false,hand:[hopeCard(),specialCard(),specialCard(),specialCard()],phase:'スタートフェイズ',started:false};selected=null;locked=false;game.classList.remove('locked');$('#oppLP').textContent=8000;$('#myLP').textContent=8000;$('#myDeck').textContent=20;$('#oppDeck').textContent=20;logEl.innerHTML='';document.querySelectorAll('.zone').forEach(z=>{z.classList.remove('card','set','faceup','opp-card');delete z.dataset.occupied;delete z.dataset.atk;delete z.dataset.def;delete z.dataset.name;delete z.dataset.special;delete z.dataset.attacked;});document.querySelectorAll('[data-side]').forEach(z=>z.textContent='');
+function reset(){state={turn:1,my:true,lp:[8000,8000],deck:[20,20],zwRemaining:4,oppHand:[hopeCard(),fieldCard(),specialCard(),specialCard(),specialCard()],oppSummonTurn:0,oppElevenTurn:0,oppSlaveTurn:0,oppNormalSummon:0,oppAttacked:false,oppField:false,oppEffectsLocked:false,oppZVPlayedTurn:0,oppZVTokenUsed:false,hand:[hopeCard(),specialCard(),specialCard(),specialCard()],phase:'スタートフェイズ',started:false};selected=null;locked=false;game.classList.remove('locked');$('#oppLP').textContent=8000;$('#myLP').textContent=8000;$('#myDeck').textContent=20;$('#oppDeck').textContent=20;logEl.innerHTML='';document.querySelectorAll('.zone').forEach(z=>{z.classList.remove('card','set','faceup','opp-card');delete z.dataset.occupied;delete z.dataset.atk;delete z.dataset.def;delete z.dataset.name;delete z.dataset.special;delete z.dataset.attacked;});document.querySelectorAll('[data-side]').forEach(z=>z.textContent='');
 const first=Math.random()<.5;addLog(first?'あなたが先攻です':'相手が先攻です');addLog(first?'ドローフェイズ開始':'相手のターン開始');state.my=first;if(!first)setTimeout(oppTurn,900);else drawCard(false);render()}
 function addLog(t){const d=document.createElement('div');d.textContent=t;logEl.appendChild(d);while(logEl.children.length>8)logEl.firstChild.remove();logEl.scrollTop=logEl.scrollHeight}
 function render(){const me=state.my?'自分':'相手';$('#phase').innerHTML=`ターン ${state.turn} · <b>${me}のターン</b>`;handEl.innerHTML='';state.hand.forEach((c,i)=>{const b=document.createElement('button');b.className='handcard'+(selected===i?' selected':'');b.textContent=c.name+'\n'+(c.kind==='monster'?`ATK ${c.atk} / DEF ${c.def||0}`:'魔法');b.onclick=()=>{if(locked||!state.my)return;selected=selected===i?null:i;render()};handEl.appendChild(b)});$('#oppDeck').textContent=state.deck[1];$('#myDeck').textContent=state.deck[0];$('#oppLP').textContent=state.lp[1];$('#myLP').textContent=state.lp[0];$('#drawBtn').disabled=!state.my||locked||state.deck[0]<1;$('#summonBtn').disabled=!state.my||locked||selected===null;$('#setBtn').disabled=!state.my||locked||selected===null;$('#attackBtn').disabled=!state.my||locked||![...document.querySelectorAll('#myMain .monster[data-side="me"]')].some(z=>z.dataset.occupied==='1'&&z.dataset.attacked!=='1'&&!z.classList.contains('set'));$('#nextBtn').disabled=!state.my||locked}
@@ -68,12 +68,12 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
    }render();return;
   }
   if(state.oppField&&!state.oppZVTokenUsed&&state.turn>state.oppZVPlayedTurn&&oppSlot()){
-   const slave=slaveToken();if(summon(slave)){state.oppZVTokenUsed=true;state.oppSummonTurn=state.turn;state.oppSlaveTurn=state.turn;addLog('相手：スレイブニールを通常召喚');render();}
+   const slave=slaveToken();if(summon(slave)){state.oppZVTokenUsed=true;state.oppNormalSummon=1;state.oppSummonTurn=state.turn;state.oppSlaveTurn=state.turn;addLog('相手：スレイブニールを通常召喚（通常召喚権 1/1 使用）');render();}
   }
   monsters=oppMonsters();
-  if(!monsters.some(z=>z.dataset.name===specialName)&&oppSlot()){
+  if(state.oppNormalSummon<1&&!monsters.some(z=>z.dataset.name===specialName)&&oppSlot()){
    const index=state.oppHand.findIndex(c=>c.special);
-   if(index>=0){const card=state.oppHand.splice(index,1)[0];if(summon(card)){state.oppElevenTurn=state.turn;state.oppSummonTurn=state.turn;addLog('相手：ZWカード イレヴン灼自在天を召喚');render();}}
+   if(index>=0){const card=state.oppHand.splice(index,1)[0];if(summon(card)){state.oppNormalSummon=1;state.oppElevenTurn=state.turn;state.oppSummonTurn=state.turn;addLog('相手：ZWカード イレヴン灼自在天を召喚');render();}}
   }
  },1600);
  setTimeout(()=>{
@@ -88,7 +88,7 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
    checkWin();
   });render();
  },2500);
- setTimeout(()=>{locked=false;game.classList.remove('locked');pause.classList.remove('show');state.my=true;state.turn++;state.phase='スタートフェイズ';state.oppAttacked=false;document.querySelectorAll('#oppMain .monster[data-side="opp"],#myMain .monster[data-side="me"]').forEach(z=>delete z.dataset.attacked);state.oppEffectsLocked=false;addLog(`ターン ${state.turn}：あなたのターン`);drawCard(true);render()},3000)}
+ setTimeout(()=>{locked=false;game.classList.remove('locked');pause.classList.remove('show');state.my=true;state.turn++;state.phase='スタートフェイズ';state.oppAttacked=false;state.oppNormalSummon=0;document.querySelectorAll('#oppMain .monster[data-side="opp"],#myMain .monster[data-side="me"]').forEach(z=>delete z.dataset.attacked);state.oppEffectsLocked=false;addLog(`ターン ${state.turn}：あなたのターン`);drawCard(true);render()},3000)}
 
 function oppTurn(){locked=true;game.classList.add('locked');pause.textContent='相手のターン';pause.classList.add('show');setTimeout(()=>{pause.classList.remove('show');locked=false;game.classList.remove('locked');opponentAction()},700)}
 function checkWin(){if(state.lp[0]<=0||state.lp[1]<=0){$('#winTitle').textContent=state.lp[1]<=0?'勝利':'敗北';$('#winText').textContent=state.lp[1]<=0?'相手のライフポイントを0にしました':'ライフポイントが0になりました';$('#win').classList.add('show')}}
