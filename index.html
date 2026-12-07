@@ -103,10 +103,18 @@ function startOpponentTurn(){
   if(state.oppSummonedSlot===null)return;
   const myDefTotal=state.myMonsters.reduce((total,monster)=>total+(monster?.def||0),0);
   const oppDefTotal=state.oppCard.def;
-  const damage=2350+myDefTotal+oppDefTotal;
-  state.oppCard.atk=damage;
+  const baseAtk=2350;
+  const boostedAtk=baseAtk+myDefTotal+oppDefTotal;
+  state.oppCard.atk=boostedAtk;
+  addLog(`相手：フィールドDEF強化を発動！ 自分DEF ${myDefTotal}＋相手DEF ${oppDefTotal}`);
+  addLog(`相手：${state.oppCard.name}のATKは${baseAtk}→${boostedAtk}`);
+  render();
+ },600);
+ setTimeout(()=>{
+  if(state.oppSummonedSlot===null)return;
+  const damage=state.oppCard.atk;
   state.lp[0]=Math.max(0,state.lp[0]-damage);
-  addLog(`相手：${state.oppCard.name}の攻撃！ 自分・相手フィールドDEF合計を加算して${damage}ダメージ`);checkWin();
+  addLog(`相手：${state.oppCard.name}の攻撃！ あなたに${damage}ダメージ`);checkWin();
   if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
   render();
  },900);
