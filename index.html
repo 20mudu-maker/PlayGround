@@ -65,16 +65,16 @@ function reset(){
   const opponentDeck=[
    {name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
    {name:'ZVｾﾞｱﾙﾊﾞｰｻｽ',type:'spell'},
-   {name:'ZVｾﾞｱﾙﾊﾞｰｻｽ',type:'spell'}
+   {name:'ZVｾﾞｱﾙﾊﾞｰｻｽ',type:'spell'},
+   {name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'},
+   {name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'},
+   {name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'}
   ];
   for(let i=opponentDeck.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1));
    [opponentDeck[i],opponentDeck[j]]=[opponentDeck[j],opponentDeck[i]];
   }
   const opponentHand=opponentDeck.splice(0,2);
-  opponentHand.push({name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'});
-  opponentHand.push({name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'});
-  opponentHand.push({name:'Z希望皇ホープ',atk:2500,def:2000,type:'monster'});
   state={
    turn:1,my:playerStarts,lp:[8000,8000],
    oppCard:null,
@@ -98,6 +98,10 @@ function reset(){
 function startOpponentTurn(){
   locked=true;
   state.oppTurnCount++;
+  if(state.oppDeck.length>0&&state.oppHand.length<2){
+   const drawnCardIndex=Math.floor(Math.random()*state.oppDeck.length);
+   state.oppHand.push(state.oppDeck.splice(drawnCardIndex,1)[0]);
+  }
   render();
   setTimeout(()=>{
    if(!state.oppCard)return;
