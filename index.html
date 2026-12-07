@@ -114,11 +114,14 @@ function startOpponentTurn(){
    const myDefTotal=myMonsters.reduce((total,monster)=>total+monster.def,0);
    const oppDefTotal=oppMonsters.reduce((total,monster)=>total+monster.def,0);
    oppMonsters.forEach(monster=>{
-    const baseAtk=monster.name==='限定のスレイブニール'?1900:2350;
-    monster.atk=baseAtk+myDefTotal+oppDefTotal;
+    monster.atk=monster.name==='限定のスレイブニール'?1900:2350;
    });
+   const effectMonster=oppMonsters.find(monster=>monster.name==='ZWｲﾚｳﾞﾝ自在天灼');
    addLog(`相手：フィールドDEF強化を発動！ 自分DEF ${myDefTotal}＋相手DEF ${oppDefTotal}`);
-   oppMonsters.forEach(monster=>addLog(`相手：${monster.name}のATKは強化後 ${monster.atk}`));
+   if(effectMonster){
+    effectMonster.atk+=myDefTotal+oppDefTotal;
+    addLog(`相手：${effectMonster.name}自身のATKが${myDefTotal+oppDefTotal}アップし、${effectMonster.atk}になった`);
+   }
    render();
   },650);
   setTimeout(()=>{
