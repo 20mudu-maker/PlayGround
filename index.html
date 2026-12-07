@@ -55,8 +55,9 @@ function checkWin(){
  }
 }
 function reset(){
+ const playerStarts=Math.random()<0.5;
  state={
-  turn:1,my:true,lp:[8000,8000],
+  turn:1,my:playerStarts,lp:[8000,8000],
   oppCard:{name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
   oppHand:[
    {name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
@@ -68,7 +69,31 @@ function reset(){
  locked=false;
  logEl.innerHTML='';
  $('#win').classList.remove('show');
- addLog('対戦を開始しました');render();
+ addLog('対戦を開始しました');
+ addLog(playerStarts?'先攻：あなたのターン':'後攻：相手のターン');
+ render();
+ if(!playerStarts)startOpponentTurn();
+}
+
+function startOpponentTurn(){
+ locked=true;
+ render();
+ setTimeout(()=>{
+  const handIndex=state.oppHand.findIndex(card=>card.name===state.oppCard.name);
+  if(handIndex>=0){
+   state.oppHand.splice(handIndex,1);
+   state.oppSummonedSlot=0;
+   addLog(`相手：${state.oppCard.name}をモンスターゾーンに召喚`);
+   render();
+  }
+ },350);
+ setTimeout(()=>{
+  if(state.oppSummonedSlot===null)return;
+  const damage=state.oppCard.atk;state.lp[0]=Math.max(0,state.lp[0]-damage);
+  addLog(`相手：${state.oppCard.name}の攻撃！ あなたに${damage}ダメージ`);checkWin();
+  if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
+  render();
+ },900);
 }
 $('#attackBtn').onclick=()=>{
  if(!state.my||locked)return;
@@ -79,29 +104,8 @@ $('#attackBtn').onclick=()=>{
 $('#nextBtn').onclick=()=>{
  if(!state.my||locked)return;
  state.my=false;render();addLog('ターンを終了しました');locked=true;
-
- setTimeout(()=>{
-  const handIndex=state.oppHand.findIndex(card=>card.name===state.oppCard.name);
-  if(handIndex>=0){
-   state.oppHand.splice(handIndex,1);
-   state.oppSummonedSlot=0;
-   addLog(`相手：${state.oppCard.name}をモンスターゾーンに召喚`);
-   render();
-  }
- },350);
-
- setTimeout(()=>{
-  if(handIndexInvalid())return;
-  const damage=state.oppCard.atk;state.lp[0]=Math.max(0,state.lp[0]-damage);
-  addLog(`相手：${state.oppCard.name}の攻撃！ あなたに${damage}ダメージ`);checkWin();
-  if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
-  render();
- },900);
+ startOpponentTurn();
 };
-
-function handIndexInvalid(){
- return state.oppSummonedSlot===null;
-}
 $('#again').onclick=reset;
 reset();
 </script>
