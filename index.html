@@ -99,9 +99,9 @@ function startOpponentTurn(){
    if(state.slaveUsedTurn===state.turn)return;
    const slot=state.oppMonsters.findIndex(monster=>monster===null);
    if(slot>=0){
-    state.oppMonsters[slot]={name:'限定のスレイブニール',atk:1900,def:0};
+    state.oppMonsters[slot]={name:'スレイブニール',atk:1900,def:100};
     state.slaveUsedTurn=state.turn;
-    addLog('相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果！限定のスレイブニールを特殊召喚（ATK 1900 / DEF 0）');
+    addLog('相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果！スレイブニールを特殊召喚（ATK 1900 / DEF 100）');
     render();
    }else addLog('相手：モンスターゾーンが空いていないためスレイブニールを特殊召喚できません');
   },500);
@@ -114,7 +114,7 @@ function startOpponentTurn(){
    const myDefTotal=myMonsters.reduce((total,monster)=>total+monster.def,0);
    const oppDefTotal=oppMonsters.reduce((total,monster)=>total+monster.def,0);
    oppMonsters.forEach(monster=>{
-    monster.atk=monster.name==='限定のスレイブニール'?1900:2350;
+    monster.atk=monster.name==='スレイブニール'?1900:2350;
    });
    const effectMonster=oppMonsters.find(monster=>monster.name==='ZWｲﾚｳﾞﾝ自在天灼');
    addLog(`相手：フィールドDEF強化を発動！ 自分DEF ${myDefTotal}＋相手DEF ${oppDefTotal}`);
