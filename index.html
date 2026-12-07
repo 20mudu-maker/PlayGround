@@ -45,6 +45,9 @@ function drawCard(log=true){if(!state.deck[0])return;if(state.hand.length>=10)re
 function place(set=false){if(selected===null||!state.my)return;const c=state.hand[selected];if(c.hope){const owned=[...document.querySelectorAll('#myMain .monster[data-side="me"]')].filter(z=>z.dataset.occupied==='1'&&!z.classList.contains('set'));if(owned.length<2)return addLog('希望皇カオスホープは種類の異なるモンスター2体をリリースして召喚できます');const unique=[];for(const z of owned){const name=z.dataset.name;if(!unique.some(u=>u.dataset.name===name))unique.push(z)}if(unique.length<2)return addLog('希望皇カオスホープは種類の異なるモンスター2体をリリースして召喚できます');unique.slice(0,2).forEach(z=>{z.dataset.occupied='';z.dataset.atk='';z.dataset.def='';z.dataset.name='';z.dataset.special='';z.dataset.attacked='';z.textContent='';z.className='zone monster';z.setAttribute('data-side','me')});}if(c.kind==='spell'){const slots=[...document.querySelectorAll('#myBack .spell')].filter(z=>z.dataset.occupied!=='1');const z=slots[0];if(!z)return addLog('魔法・罠ゾーンが満員です');state.hand.splice(selected,1);selected=null;z.textContent=set?'裏側表示':'魔法・罠';z.dataset.occupied='1';z.classList.add('card','set');addLog(set?'カードをセット':'魔法・罠を発動');render();return}const z=[...document.querySelectorAll('#myMain .monster[data-side="me"]')].find(x=>x.dataset.occupied!== '1');if(!z)return addLog('モンスターゾーンが満員です');state.hand.splice(selected,1);selected=null;z.dataset.occupied='1';z.dataset.atk=c.atk;z.dataset.def=c.def||0;z.dataset.name=c.name;z.dataset.special=c.special?'1':'0';z.textContent=set?'裏側守備表示':`${c.name}\nATK ${c.atk} / DEF ${c.def||0}`;z.classList.add('card','monster',set?'set':'faceup');addLog(set?`${c.name} をセット`:`${c.name} を召喚`);if(!set&&c.hope){state.destroyEffectTarget='opp';addLog('希望皇カオスホープ：相手モンスターゾーンのモンスター1体を破壊できます');document.querySelectorAll('#oppMain .monster[data-side="opp"][data-occupied="1"],#oppMain .monster[data-side="opp"]').forEach(m=>{if(m.dataset.occupied==='1')m.onclick=()=>{m.dataset.occupied='';m.dataset.atk='';m.dataset.def='';m.dataset.name='';m.dataset.special='';m.dataset.attacked='';m.textContent='';m.className='zone opponent-zone monster';m.setAttribute('data-side','opp');m.onclick=null;state.destroyEffectTarget=null;addLog('希望皇カオスホープの効果で相手モンスターを破壊');render()}})}if(!set&&c.special){drawCard(false);addLog('効果：カードを1枚ドロー');if(state.zwRemaining>0&&state.hand.length<10&&state.deck[0]>0){state.deck[0]--;state.zwRemaining--;state.hand.push({name:'ZWカード',atk:0,def:0,kind:'monster',zw:true});addLog('召喚成功時効果：ZWカードをデッキから手札に加えた');}}render()}
 function directAttack(){if(!state.my||locked)return;const z=[...document.querySelectorAll('#myMain .monster[data-side="me"]')].find(x=>x.dataset.occupied==='1'&&x.dataset.attacked!=='1'&&!x.classList.contains('set'));if(!z)return;z.dataset.attacked='1';const damage=Number(z.dataset.atk)||0;state.lp[1]=Math.max(0,state.lp[1]-damage);addLog(`${z.dataset.name} の直接攻撃！ 相手に${damage}ダメージ`);if(z.dataset.special==='1'){if(state.deck[0]>0&&state.hand.length<10){state.deck[0]--;state.hand.push(specialCard());addLog('直接攻撃時効果：カードを1枚ドロー')}else addLog('直接攻撃時効果：ドローできません')}checkWin();render()}
 function opponentAction(){locked=true;game.classList.add('locked');pause.textContent='相手：行動中';pause.classList.add('show');
+ const oppPlan=Math.random()<0.25?'Z':'STAR';
+ state.oppPlan=oppPlan;
+ addLog(oppPlan==='Z'?'相手：Z展開を選択':'相手：スターガンダム展開を選択');
  const oppMonsters=()=>[...document.querySelectorAll('#oppMain .monster[data-side="opp"]')].filter(z=>z.dataset.occupied==='1'&&!z.classList.contains('set'));
  const oppSlot=()=>[...document.querySelectorAll('#oppMain .monster[data-side="opp"]')].find(z=>z.dataset.occupied!=='1');
  const clearMonster=z=>{z.dataset.occupied='';z.dataset.atk='';z.dataset.def='';z.dataset.name='';z.dataset.special='';z.dataset.attacked='';z.textContent='';z.className=z.dataset.side==='opp'?'zone opponent-zone monster':'zone monster';};
@@ -52,7 +55,7 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
  setTimeout(()=>{if(state.deck[1]>0&&state.oppHand.length<10){state.deck[1]--;state.oppHand.push(specialCard());addLog('相手：AIドローを行いました');render()}},700);
  setTimeout(()=>{
   const fieldIndex=state.oppHand.findIndex(c=>c.field);
-  if(fieldIndex>=0&&!state.oppField){
+  if(state.oppPlan==='Z'&&fieldIndex>=0&&!state.oppField){
    const c=state.oppHand.splice(fieldIndex,1)[0];state.oppField=true;state.oppEffectsLocked=true;
    const fieldZone=$('#oppBack .spell[data-side="opp"]');if(fieldZone){fieldZone.dataset.occupied='1';fieldZone.dataset.name=c.name;fieldZone.textContent=c.name;fieldZone.classList.add('card','set','opp-card')}
    addLog('相手：ZVゼアルバーサスを発動');addLog('発動ターン中は召喚とトークン効果を使用できません');state.oppZVPlayedTurn=state.turn;render();return;
@@ -61,7 +64,7 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
   let monsters=oppMonsters();
   const eleven=monsters.find(z=>z.dataset.name===specialName),slave=monsters.find(z=>z.dataset.name==='スレイブニール');
   const hopeIndex=state.oppHand.findIndex(c=>c.hope);
-  if(hopeIndex>=0&&eleven&&slave&&oppSlot()){
+  if(state.oppPlan==='Z'&&hopeIndex>=0&&eleven&&slave&&oppSlot()){
    clearMonster(eleven);clearMonster(slave);
    const hope=state.oppHand.splice(hopeIndex,1)[0];
    if(summon(hope)){addLog('相手：スレイブニールとイレヴンをリリースして、Z希望皇カオスホープを召喚');
@@ -69,11 +72,11 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
     if(targets.length){const target=targets.sort((a,b)=>(Number(b.dataset.atk)||0)-(Number(a.dataset.atk)||0))[0];const name=target.dataset.name;clearMonster(target);target.dataset.side='me';target.setAttribute('data-side','me');addLog(`相手の希望皇カオスホープ：最強モンスター「${name}」を破壊`)}
    }render();return;
   }
-  if(state.oppField&&!state.oppZVTokenUsed&&state.turn>state.oppZVPlayedTurn&&oppSlot()&&state.oppNormalSummon===0){
+  if(state.oppPlan==='Z'&&state.oppField&&!state.oppZVTokenUsed&&state.turn>state.oppZVPlayedTurn&&oppSlot()&&state.oppNormalSummon===0){
    const slave=slaveToken();if(summon(slave)){state.oppZVTokenUsed=true;state.oppNormalSummon=1;state.oppSummonTurn=state.turn;state.oppSlaveTurn=state.turn;addLog('相手：ZVゼアルバーサスの効果でスレイブニールを通常召喚（通常召喚権 1/1 使用）');render();}
   }
   monsters=oppMonsters();
-  if(state.oppNormalSummon<1&&!monsters.some(z=>z.dataset.name===specialName)&&oppSlot()){
+  if(state.oppPlan==='Z'&&state.oppNormalSummon<1&&!monsters.some(z=>z.dataset.name===specialName)&&oppSlot()){
    const index=state.oppHand.findIndex(c=>c.special);
    if(index>=0){const card=state.oppHand.splice(index,1)[0];if(summon(card)){state.oppNormalSummon=1;state.oppElevenTurn=state.turn;state.oppSummonTurn=state.turn;addLog('相手：ZWカード イレヴン灼自在天を通常召喚（通常召喚権 1/1 使用）');render();}}
   }
