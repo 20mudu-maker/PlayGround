@@ -84,7 +84,7 @@ function reset(){
    hopeSummoned:false,
    hopeNegatedTurn:null,
    oppMonsters:[null,null,null,null],
-   oppFieldSpell:{name:'ZVｾﾞｱﾙﾊﾞｰｻｽ'},
+   oppFieldSpell:null,
    slaveUsedTurn:null,
    myMonsters:[null,null,null,null]
   };
@@ -130,6 +130,7 @@ function startOpponentTurn(){
    }
   },430);
   setTimeout(()=>{
+   if(!state.oppFieldSpell)return;
    if(state.slaveUsedTurn===state.turn)return;
    const slot=state.oppMonsters.findIndex(monster=>monster===null);
    if(slot>=0){
@@ -140,6 +141,11 @@ function startOpponentTurn(){
    }else addLog('相手：モンスターゾーンが空いていないためスレイブニールを特殊召喚できません');
   },500);
   setTimeout(()=>{
+   if(!state.oppFieldSpell){
+    addLog('相手：フィールドDEF強化はフィールド魔法がないため発動しません');
+    render();
+    return;
+   }
    const myMonsters=state.myMonsters.filter(Boolean);
    const oppMonsters=state.oppMonsters.filter(Boolean);
    if(myMonsters.length===0&&oppMonsters.length===0){
