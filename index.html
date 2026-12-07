@@ -4,16 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DUEL ARENA</title>
 <style>
-:root{--gold:#d8b768;--cyan:#75b9d8;--red:#d56a69;--ink:#111820;--panel:#18232d}*{box-sizing:border-box}body{margin:0;background:#090d12;color:#edf4f7;font-family:Arial,"Yu Gothic",sans-serif}.game{min-height:100dvh;max-width:980px;margin:auto;padding:10px 14px 14px}.topbar{height:44px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #33404b}.brand{font-weight:900;letter-spacing:2px;color:var(--gold)}.phase{font-size:13px;color:#aab7c0}.phase b{color:#fff}.lpbox{display:flex;gap:16px}.lp{text-align:right}.lp small{display:block;font-size:9px;color:#8d9ba4}.lp strong{font-size:20px}.arena{min-height:calc(100dvh - 74px);display:grid;grid-template-rows:1fr auto 1fr;align-items:center;gap:8px}.side{min-height:0;border:1px solid #33404b;border-radius:8px;background:linear-gradient(145deg,#18232d,#111921);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}.side.enemy{border-color:#465762}.side strong{font-size:20px}.field{display:flex;gap:8px;width:min(620px,100%);align-items:flex-start}.monster-zones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:4}.spell-zones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:3}.zone{aspect-ratio:1/1;border:1px solid #465762;background:linear-gradient(145deg,#1b2832,#111921);border-radius:3px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:10px}.enemy .zone{border-color:#465762}.card-info{font-size:11px}.opp-hand{display:flex;gap:6px;min-height:36px}.hand-card{width:54px;height:36px;border:1px solid #705050;border-radius:3px;background:#402e31;display:flex;align-items:center;justify-content:center;font-size:8px}.zone.summoned{border-color:#d56a69;background:#402e31;font-size:9px}.center{display:flex;align-items:center;justify-content:center}.controls{display:flex;gap:8px}.controls button{border:1px solid #526570;background:#263540;color:#fff;border-radius:5px;padding:10px 18px;cursor:pointer}.controls button.primary{border-color:#b79a55;background:#69582f}.controls button:disabled{opacity:.45;cursor:not-allowed}.log{min-height:82px;max-height:82px;overflow-y:auto;margin-bottom:8px;padding:8px 10px;border:1px solid #33404b;border-radius:5px;background:#10171d;color:#b9c4c9;font-size:12px}.win{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center}.win.show{display:flex}.winbox{width:min(360px,calc(100% - 32px));padding:28px;border:1px solid #526570;border-radius:8px;background:#18232d;text-align:center}.winbox button{border:1px solid #526570;background:#263540;color:#fff;border-radius:5px;padding:10px 18px;cursor:pointer}
+:root{--gold:#d8b768;--cyan:#75b9d8;--red:#d56a69;--ink:#111820;--panel:#18232d}*{box-sizing:border-box}body{margin:0;background:#090d12;color:#edf4f7;font-family:Arial,"Yu Gothic",sans-serif}.game{min-height:100dvh;max-width:980px;margin:auto;padding:10px 14px 14px}.topbar{height:44px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #33404b}.brand{font-weight:900;letter-spacing:2px;color:var(--gold)}.phase{font-size:13px;color:#aab7c0}.phase b{color:#fff}.lpbox{display:flex;gap:16px}.lp{text-align:right}.lp small{display:block;font-size:9px;color:#8d9ba4}.lp strong{font-size:20px}.arena{min-height:calc(100dvh - 74px);display:grid;grid-template-rows:1fr auto 1fr;align-items:center;gap:8px}.side{min-height:0;border:1px solid #33404b;border-radius:8px;background:linear-gradient(145deg,#18232d,#111921);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}.side.enemy{border-color:#705050}.side strong{font-size:20px}.field{display:grid;grid-template-columns:4fr 2fr;gap:8px;width:min(620px,100%)}.zones{display:grid;gap:8px}.monster-zones{grid-template-columns:repeat(4,1fr)}.spell-zones{grid-template-columns:repeat(2,1fr)}.zone{aspect-ratio:1;border:1px solid #465762;background:linear-gradient(145deg,#1b2832,#111921);border-radius:3px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:10px}.enemy .zone{border-color:#705050}.card-info{font-size:11px}.opp-hand{display:flex;gap:6px;min-height:36px}.hand-card{width:54px;height:36px;border:1px solid #705050;border-radius:3px;background:#402e31;display:flex;align-items:center;justify-content:center;font-size:8px}.zone.summoned{border-color:#d56a69;background:#402e31;font-size:9px}.center{display:flex;align-items:center;justify-content:center}.controls{display:flex;gap:8px}.controls button{border:1px solid #526570;background:#263540;color:#fff;border-radius:5px;padding:10px 18px;cursor:pointer}.controls button.primary{border-color:#b79a55;background:#69582f}.controls button:disabled{opacity:.45;cursor:not-allowed}.log{min-height:82px;max-height:82px;overflow-y:auto;margin-bottom:8px;padding:8px 10px;border:1px solid #33404b;border-radius:5px;background:#10171d;color:#b9c4c9;font-size:12px}.win{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center}.win.show{display:flex}.winbox{width:min(360px,calc(100% - 32px));padding:28px;border:1px solid #526570;border-radius:8px;background:#18232d;text-align:center}.winbox button{border:1px solid #526570;background:#263540;color:#fff;border-radius:5px;padding:10px 18px;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="game" id="game">
 <div class="topbar"><div class="brand">DUEL ARENA</div><div class="phase" id="phase">ターン 1 · <b>対戦中</b></div><div class="lpbox"><div class="lp"><small>相手</small><strong id="oppLP">8000</strong></div><div class="lp"><small>自分</small><strong id="myLP">8000</strong></div></div></div>
 <div class="arena">
-<div class="side enemy"><small>相手</small><strong id="oppStatus">待機中</strong><div class="opp-hand" id="oppHand" aria-label="相手の手札"></div><div class="field"><div class="monster-zones" id="oppMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="spell-zones" id="oppSpellZones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div><span class="card-info" id="oppCard">ZWｲﾚｳﾞﾝ自在天灼<br>ATK 2350 / DEF 311</span></div>
-<div class="center"><div class="controls"><button class="primary" id="nextBtn">ターン終了</button></div></div>
-<div class="side"><small>自分</small><strong id="myStatus">行動可能</strong><div class="field"><div class="monster-zones" id="myMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div></div>
+<div class="side enemy"><small>相手</small><strong id="oppStatus">待機中</strong><div class="opp-hand" id="oppHand" aria-label="相手の手札"></div><div class="field"><div class="zones monster-zones" id="oppMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones" id="oppSpellZones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div><span class="card-info" id="oppCard">ZWｲﾚｳﾞﾝ自在天灼<br>ATK 2350 / DEF 311</span></div>
+<div class="center"><div class="controls"><button id="attackBtn">攻撃</button><button class="primary" id="nextBtn">ターン終了</button></div></div>
+<div class="side"><small>自分</small><strong id="myStatus">行動可能</strong><div class="field"><div class="zones monster-zones" id="myMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div></div>
 </div>
 <div class="log" id="log"></div>
 </div>
@@ -28,124 +28,119 @@ function addLog(text){
  while(logEl.children.length>8)logEl.firstChild.remove();logEl.scrollTop=logEl.scrollHeight;
 }
 function render(){
- $('#oppLP').textContent=state.lp[1];$('#myLP').textContent=state.lp[0];
- $('#phase').innerHTML=`ターン ${state.turn} · <b>${state.my?'あなたのターン':'相手のターン'}</b>`;
- $('#oppStatus').textContent=state.my?'待機中':'行動中';
- $('#oppHand').innerHTML=state.oppHand.map(card=>`<span class="hand-card" title="${card.name}">カード裏面</span>`).join('');
- $('#oppCard').innerHTML=`${state.oppCard.name}<br>ATK ${state.oppCard.atk} / DEF ${state.oppCard.def}`;
- $('#myStatus').textContent=state.my?'行動可能':'待機中';
- $('#nextBtn').disabled=!state.my||locked;
- $('#attackBtn').disabled=!state.my||locked;
- $('#nextBtn').disabled=!state.my||locked;
+  $('#oppLP').textContent=state.lp[1];$('#myLP').textContent=state.lp[0];
+  $('#phase').innerHTML=`ターン ${state.turn} · <b>${state.my?'あなたのターン':'相手のターン'}</b>`;
+  $('#oppStatus').textContent=state.my?'待機中':'行動中';
+  $('#oppHand').innerHTML=state.oppHand.map(card=>`<span class="hand-card" title="${card.name}">カード裏面</span>`).join('');
+  $('#oppCard').innerHTML=`${state.oppCard.name}<br>ATK ${state.oppCard.atk} / DEF ${state.oppCard.def}`;
+  $('#myStatus').textContent=state.my?'行動可能':'待機中';
+  $('#attackBtn').disabled=!state.my||locked;
+  $('#nextBtn').disabled=!state.my||locked;
 
- const opponentZones=[...$('#oppMonsterZones').children];
- opponentZones.forEach((zone,index)=>{
-  const monster=state.oppMonsters[index];
-  zone.classList.toggle('summoned',Boolean(monster));
-  zone.innerHTML=monster?`${monster.name}<br>ATK ${monster.atk} / DEF ${monster.def}`:'モンスター';
- });
-
- [...$('#oppSpellZones').children].forEach((zone,index)=>{
-  zone.classList.toggle('summoned',index===0&&state.oppFieldSpell.active);
-  zone.innerHTML=index===0&&state.oppFieldSpell.active
-   ?`${state.oppFieldSpell.name}<br>フィールド魔法`
-   :'魔法・罠';
- });
-
- [...$('#myMonsterZones').children].forEach((zone,index)=>{
-  const monster=state.myMonsters[index];
-  if(monster){
-   zone.classList.add('summoned');
-   zone.innerHTML=`${monster.name}<br>DEF ${monster.def}`;
-  }else{
-   zone.classList.remove('summoned');
-   zone.textContent='モンスター';
-  }
- });
+  [...$('#oppMonsterZones').children].forEach((zone,index)=>{
+   const monster=state.oppMonsters[index];
+   zone.classList.toggle('summoned',Boolean(monster));
+   zone.innerHTML=monster?`${monster.name}<br>ATK ${monster.atk} / DEF ${monster.def}`:'モンスター';
+  });
+  [...$('#oppSpellZones').children].forEach((zone,index)=>{
+   const spell=index===0?state.oppFieldSpell:null;
+   zone.classList.toggle('summoned',Boolean(spell));
+   zone.innerHTML=spell?`${spell.name}<br>フィールド魔法`:'魔法・罠';
+  });
+  [...$('#myMonsterZones').children].forEach((zone,index)=>{
+   const monster=state.myMonsters[index];
+   if(monster){zone.classList.add('summoned');zone.innerHTML=`${monster.name}<br>DEF ${monster.def}`;}
+   else{zone.classList.remove('summoned');zone.textContent='モンスター';}
+  });
 }
 function checkWin(){
- if(state.lp[0]<=0||state.lp[1]<=0){
-  $('#winTitle').textContent=state.lp[1]<=0?'勝利':'敗北';
-  $('#winText').textContent=state.lp[1]<=0?'相手のライフポイントを0にしました':'ライフポイントが0になりました';
-  $('#win').classList.add('show');
- }
+  if(state.lp[0]<=0||state.lp[1]<=0){
+   $('#winTitle').textContent=state.lp[1]<=0?'勝利':'敗北';
+   $('#winText').textContent=state.lp[1]<=0?'相手のライフポイントを0にしました':'ライフポイントが0になりました';
+   $('#win').classList.add('show');
+  }
 }
 function reset(){
- const playerStarts=Math.random()<0.5;
- state={
-  turn:1,my:playerStarts,lp:[8000,8000],
-  oppCard:{name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
-  oppHand:[
-   {name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
-   {name:'モンスターカードB'},
-   {name:'モンスターカードC'}
-  ],
-  oppSummonedSlot:0,
-  oppMonsters:[{name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},null,null,null],
-  oppFieldSpell:{name:'ZVｾﾞｱﾙﾊﾞｰｻｽ',active:true},
-  oppSlaveLimitTurn:0,
-  myMonsters:[null,null,null,null]
- };
- locked=false;
- logEl.innerHTML='';
- $('#win').classList.remove('show');
- addLog('対戦を開始しました');
- addLog(playerStarts?'先攻：あなたのターン':'後攻：相手のターン');
- render();
- if(!playerStarts)startOpponentTurn();
+  const playerStarts=Math.random()<0.5;
+  state={
+   turn:1,my:playerStarts,lp:[8000,8000],
+   oppCard:{name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
+   oppHand:[
+    {name:'ZWｲﾚｳﾞﾝ自在天灼',atk:2350,def:311},
+    {name:'モンスターカードB'},
+    {name:'モンスターカードC'}
+   ],
+   oppMonsters:[null,null,null,null],
+   oppFieldSpell:{name:'ZVｾﾞｱﾙﾊﾞｰｻｽ'},
+   slaveUsedTurn:null,
+   myMonsters:[null,null,null,null]
+  };
+  locked=false;logEl.innerHTML='';$('#win').classList.remove('show');
+  addLog('対戦を開始しました');
+  addLog(playerStarts?'先攻：あなたのターン':'後攻：相手のターン');
+  render();
+  if(!playerStarts)startOpponentTurn();
 }
 
 function startOpponentTurn(){
- locked=true;
- state.oppSlaveLimitTurn=state.turn;
- render();
- setTimeout(()=>{
-  if(state.oppSummonedSlot!==null){
-   state.oppMonsters[state.oppSummonedSlot]=state.oppMonsters[state.oppSummonedSlot]||state.oppCard;
-   addLog(`相手：${state.oppCard.name}は既にモンスターゾーンにいるため召喚済みです`);
-   render();
-  }
- },350);
- setTimeout(()=>{
-  if(state.oppFieldSpell.active&&state.oppMonsters.some(Boolean)){
-   const slot=state.oppMonsters.findIndex(monster=>!monster);
-   if(slot>=0&&state.oppSlaveLimitTurn===state.turn){
-    state.oppMonsters[slot]={name:'スレイブニール',atk:1900,def:0};
-    state.oppSlaveLimitTurn=-1;
-    addLog(`相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果でスレイブニールを特殊召喚（ATK 1900 / DEF 0）`);
+  locked=true;
+  render();
+  setTimeout(()=>{
+   const handIndex=state.oppHand.findIndex(card=>card.name===state.oppCard.name);
+   const slot=state.oppMonsters.findIndex(monster=>monster===null);
+   if(handIndex>=0&&slot>=0){
+    state.oppHand.splice(handIndex,1);
+    state.oppMonsters[slot]={name:state.oppCard.name,atk:2350,def:311};
+    addLog(`相手：${state.oppCard.name}をモンスターゾーンに召喚`);
     render();
-   }else if(slot<0){
-    addLog('相手：スレイブニールを特殊召喚できるゾーンがありません');
    }
-  }
- },500);
- setTimeout(()=>{
-  const myMonsters=state.myMonsters.filter(Boolean);
-  const oppMonsters=state.oppMonsters.filter(Boolean);
-  if(!oppMonsters.length){
-   addLog('相手：フィールド上にモンスターがないためフィールドDEF強化は発動しません');
+  },350);
+  setTimeout(()=>{
+   if(state.slaveUsedTurn===state.turn)return;
+   const slot=state.oppMonsters.findIndex(monster=>monster===null);
+   if(slot>=0){
+    state.oppMonsters[slot]={name:'限定のスレイブニール',atk:1900,def:0};
+    state.slaveUsedTurn=state.turn;
+    addLog('相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果！限定のスレイブニールを特殊召喚（ATK 1900 / DEF 0）');
+    render();
+   }else addLog('相手：モンスターゾーンが空いていないためスレイブニールを特殊召喚できません');
+  },500);
+  setTimeout(()=>{
+   const myMonsters=state.myMonsters.filter(Boolean);
+   const oppMonsters=state.oppMonsters.filter(Boolean);
+   if(myMonsters.length===0&&oppMonsters.length===0){
+    addLog('相手：フィールドDEF強化はフィールド上にモンスターがないため発動しません');render();return;
+   }
+   const myDefTotal=myMonsters.reduce((total,monster)=>total+monster.def,0);
+   const oppDefTotal=oppMonsters.reduce((total,monster)=>total+monster.def,0);
+   oppMonsters.forEach(monster=>{
+    const baseAtk=monster.name==='限定のスレイブニール'?1900:2350;
+    monster.atk=baseAtk+myDefTotal+oppDefTotal;
+   });
+   addLog(`相手：フィールドDEF強化を発動！ 自分DEF ${myDefTotal}＋相手DEF ${oppDefTotal}`);
+   oppMonsters.forEach(monster=>addLog(`相手：${monster.name}のATKは強化後 ${monster.atk}`));
    render();
-   return;
-  }
-  const myDefTotal=myMonsters.reduce((total,monster)=>total+(monster?.def||0),0);
-  const oppDefTotal=oppMonsters.reduce((total,monster)=>total+(monster?.def||0),0);
-  const baseAtk=2350;
-  const boostedAtk=oppMonsters.length?baseAtk+myDefTotal+oppDefTotal:baseAtk;
-  state.oppCard.atk=boostedAtk;
-  addLog(`相手：フィールドDEF強化を発動！ 自分DEF ${myDefTotal}＋相手DEF ${oppDefTotal}`);
-  addLog(`相手：${state.oppCard.name}のATKは${baseAtk}→${boostedAtk}`);
-  render();
- },650);
- setTimeout(()=>{
-  const attackers=state.oppMonsters.filter(Boolean);
-  if(!attackers.length)return;
-  const damage=attackers.reduce((total,monster)=>total+(monster.name===state.oppCard.name?state.oppCard.atk:monster.atk),0);
-  state.lp[0]=Math.max(0,state.lp[0]-damage);
-  addLog(`相手：モンスターの攻撃！ あなたに合計${damage}ダメージ`);checkWin();
-  if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
-  render();
- },950);
+  },650);
+  setTimeout(()=>{
+   const attackers=state.oppMonsters.filter(Boolean);
+   if(attackers.length===0){
+    if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}render();return;
+   }
+   attackers.forEach(monster=>{
+    state.lp[0]=Math.max(0,state.lp[0]-monster.atk);
+    addLog(`相手：${monster.name}の攻撃！ あなたに${monster.atk}ダメージ`);
+   });
+   checkWin();
+   if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
+   render();
+  },950);
 }
+$('#attackBtn').onclick=()=>{
+ if(!state.my||locked)return;
+ const damage=1000;
+ state.lp[1]=Math.max(0,state.lp[1]-damage);
+ addLog(`攻撃！ 相手に${damage}ダメージ`);checkWin();render();
+};
 $('#nextBtn').onclick=()=>{
  if(!state.my||locked)return;
  state.my=false;render();addLog('ターンを終了しました');locked=true;
