@@ -33,7 +33,7 @@ const fieldName='ZVゼアルバーサス';
 function specialCard(){return {name:specialName,atk:2450,def:300,kind:'monster',special:true}}
 function hopeCard(){return {name:hopeName,atk:2500,def:2000,kind:'monster',hope:true,special:false}}
 function fieldCard(){return {name:fieldName,kind:'spell',field:true}}
-function slaveToken(){return {name:'スレイブニールトークン',atk:2000,def:2000,kind:'monster',token:true,special:false}}
+function slaveToken(){return {name:'スレイブニール',atk:2000,def:2000,kind:'monster',token:false,special:false}}
 function card(){return specialCard()}
 function reset(){state={turn:1,my:true,lp:[8000,8000],deck:[20,20],zwRemaining:4,oppHand:[hopeCard(),fieldCard(),specialCard(),specialCard(),specialCard()],oppSummonTurn:0,oppElevenTurn:0,oppSlaveTurn:0,oppAttacked:false,oppField:false,oppEffectsLocked:false,oppZVPlayedTurn:0,oppZVTokenUsed:false,hand:[hopeCard(),specialCard(),specialCard(),specialCard()],phase:'スタートフェイズ',started:false};selected=null;locked=false;game.classList.remove('locked');$('#oppLP').textContent=8000;$('#myLP').textContent=8000;$('#myDeck').textContent=20;$('#oppDeck').textContent=20;logEl.innerHTML='';document.querySelectorAll('.zone').forEach(z=>{z.classList.remove('card','set','faceup','opp-card');delete z.dataset.occupied;delete z.dataset.atk;delete z.dataset.def;delete z.dataset.name;delete z.dataset.special;delete z.dataset.attacked;});document.querySelectorAll('[data-side]').forEach(z=>z.textContent='');
 const first=Math.random()<.5;addLog(first?'あなたが先攻です':'相手が先攻です');addLog(first?'ドローフェイズ開始':'相手のターン開始');state.my=first;if(!first)setTimeout(oppTurn,900);else drawCard(false);render()}
@@ -57,12 +57,12 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
   }
   if(state.oppEffectsLocked)return;
   let monsters=oppMonsters();
-  const eleven=monsters.find(z=>z.dataset.name===specialName),slave=monsters.find(z=>z.dataset.name==='スレイブニールトークン');
+  const eleven=monsters.find(z=>z.dataset.name===specialName),slave=monsters.find(z=>z.dataset.name==='スレイブニール');
   const hopeIndex=state.oppHand.findIndex(c=>c.hope);
   if(hopeIndex>=0&&eleven&&slave&&oppSlot()){
    clearMonster(eleven);clearMonster(slave);
    const hope=state.oppHand.splice(hopeIndex,1)[0];
-   if(summon(hope)){addLog('相手：スレイブニールトークンとイレヴンをリリースして、Z希望皇カオスホープを召喚');
+   if(summon(hope)){addLog('相手：スレイブニールとイレヴンをリリースして、Z希望皇カオスホープを召喚');
     const targets=[...document.querySelectorAll('#myMain .monster[data-side="me"]')].filter(z=>z.dataset.occupied==='1');
     if(targets.length){const target=targets.sort((a,b)=>(Number(b.dataset.atk)||0)-(Number(a.dataset.atk)||0))[0];const name=target.dataset.name;clearMonster(target);target.dataset.side='me';target.setAttribute('data-side','me');addLog(`相手の希望皇カオスホープ：最強モンスター「${name}」を破壊`)}
    }render();return;
