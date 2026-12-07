@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Duel Nexus</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-glyph">◆</span><span>DUEL <b>NEXUS</b></span></div>
+      <button id="newGame" class="icon-btn" aria-label="New duel">↻</button>
+    </header>
+
+    <section class="duel-board">
+      <aside class="player-panel enemy-panel">
+        <div class="portrait enemy-portrait"><span>V</span></div>
+        <div class="identity"><strong>SHADOW</strong><small>ENEMY DUELIST</small></div>
+        <div class="life enemy-life"><small>LP</small><strong id="enemyLife">4000</strong></div>
+      </aside>
+
+      <div class="field">
+        <div class="phase-track"><span id="phaseText">MAIN PHASE</span><i></i><b id="turnText">TURN 1</b></div>
+        <div class="enemy-hand" id="enemyHand"></div>
+        <div class="card-row enemy-row" id="enemyRow"></div>
+        <div class="divider"><span>DUEL FIELD</span></div>
+        <div class="card-row player-row" id="playerRow"></div>
+        <div class="hand" id="playerHand"></div>
+      </div>
+
+      <aside class="player-panel self-panel">
+        <div class="portrait self-portrait"><span>Ω</span></div>
+        <div class="identity"><strong>YOU</strong><small>BLUE EYES DECK</small></div>
+        <div class="life self-life"><small>LP</small><strong id="playerLife">4000</strong></div>
+      </aside>
+    </section>
+
+    <footer class="control-dock">
+      <div class="selected-info">
+        <div class="card-mini" id="selectedMini">✦</div>
+        <div><small>SELECTED</small><strong id="selectedName">Choose a card</strong></div>
+      </div>
+      <div class="actions">
+        <button id="summonBtn" class="action" disabled><span>▲</span>SUMMON</button>
+        <button id="attackBtn" class="action attack" disabled><span>✦</span>ATTACK</button>
+        <button id="endBtn" class="action end"><span>▶</span>END TURN</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <div id="gameOver" class="game-over hidden">
+    <div class="game-over-card">
+      <small>DUEL RESULT</small>
+      <h1 id="resultTitle">VICTORY</h1>
+      <p id="resultText">The Shadow duelist has fallen.</p>
+      <button id="playAgain">PLAY AGAIN</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
