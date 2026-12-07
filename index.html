@@ -53,7 +53,7 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
  const oppMonsters=()=>[...document.querySelectorAll('#oppMain .monster[data-side="opp"]')].filter(z=>z.dataset.occupied==='1'&&!z.classList.contains('set'));
  const oppSlot=()=>[...document.querySelectorAll('#oppMain .monster[data-side="opp"]')].find(z=>z.dataset.occupied!=='1');
  const clearMonster=z=>{z.dataset.occupied='';z.dataset.atk='';z.dataset.def='';z.dataset.name='';z.dataset.special='';z.dataset.attacked='';z.textContent='';z.className=z.dataset.side==='opp'?'zone opponent-zone monster':'zone monster';};
- const summon=c=>{const slot=oppSlot();if(!slot)return false;slot.dataset.occupied='1';slot.dataset.atk=c.atk||0;slot.dataset.def=c.def||0;slot.dataset.name=c.name;slot.dataset.special=c.special?'1':'0';slot.textContent=`${c.name}${c.kind==='monster'?`\nATK ${c.atk} / DEF ${c.def||0}`:''}`;slot.classList.add('card','opponent-zone','monster','faceup','opp-card');slot.dataset.attacked='';return true};
+ const summon=(c,tributes=[])=>{if(c.name===busterDustName){const validTributes=tributes.length===2&&tributes.every(z=>z.dataset.occupied==='1'&&!z.classList.contains('set'))&&tributes.some(z=>z.dataset.name===starName)&&new Set(tributes.map(z=>z.dataset.name)).size===2;if(!validTributes)return false;tributes.forEach(clearMonster)}const slot=oppSlot();if(!slot)return false;slot.dataset.occupied='1';slot.dataset.atk=c.atk||0;slot.dataset.def=c.def||0;slot.dataset.name=c.name;slot.dataset.special=c.special?'1':'0';slot.textContent=`${c.name}${c.kind==='monster'?`\nATK ${c.atk} / DEF ${c.def||0}`:''}`;slot.classList.add('card','opponent-zone','monster','faceup','opp-card');slot.dataset.attacked='';return true};
  setTimeout(()=>{if(state.deck[1]>0&&state.oppHand.length<10){state.deck[1]--;state.oppHand.push(specialCard());addLog('相手：AIドローを行いました');render()}},700);
  setTimeout(()=>{
   const fieldIndex=state.oppHand.findIndex(c=>c.field);
@@ -99,10 +99,10 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
      const star=monsters.find(z=>z.dataset.name===starName);
      const slaveZone=monsters.find(z=>z.dataset.name==='スレイブニール');
      if(star&&slaveZone&&state.oppHand.some(c=>c.name===busterDustName)){
-      clearMonster(star);clearMonster(slaveZone);
+
       const busterIndex=state.oppHand.findIndex(c=>c.name===busterDustName);
       const buster=state.oppHand.splice(busterIndex,1)[0];
-      if(summon(buster)){state.lp[0]=Math.max(0,state.lp[0]-2000);addLog('相手：スターガンダムとスレイブニールをリリースしてバスターダストドラゴンを召喚');addLog('バスターダストドラゴンの召喚時効果：あなたに2000ダメージ');checkWin();render();}
+      if(summon(buster,[star,slaveZone])){state.lp[0]=Math.max(0,state.lp[0]-2000);addLog('相手：スターガンダムとスレイブニールをリリースしてバスターダストドラゴンを召喚');addLog('バスターダストドラゴンの召喚時効果：あなたに2000ダメージ');checkWin();render();}
      }
     }
    }
