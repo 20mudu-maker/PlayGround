@@ -68,7 +68,7 @@ function opponentAction(){locked=true;game.classList.add('locked');pause.textCon
    }render();return;
   }
   if(state.oppField&&!state.oppZVTokenUsed&&state.turn>state.oppZVPlayedTurn&&oppSlot()){
-   const token=slaveToken();if(summon(token)){state.oppZVTokenUsed=true;state.oppSummonTurn=state.turn;state.oppSlaveTurn=state.turn;addLog('相手：ZVの効果でスレイブニールトークンを召喚');render();}
+   const slave=slaveToken();if(summon(slave)){state.oppZVTokenUsed=true;state.oppSummonTurn=state.turn;state.oppSlaveTurn=state.turn;addLog('相手：スレイブニールを通常召喚');render();}
   }
   monsters=oppMonsters();
   if(!monsters.some(z=>z.dataset.name===specialName)&&oppSlot()){
