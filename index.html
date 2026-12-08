@@ -114,8 +114,8 @@ function evaluateOpponentActions(){
   if(freeSlot>=0&&state.normalSummonedTurn!==state.turn&&state.oppHand.some(card=>card.name==='ZWｲﾚｳﾞﾝ自在天灼')){
    actions.push({kind:'summon',score:76+(board.length===0?8:0)+lifePressure*8});
   }
-  if(freeSlot>=0&&state.oppFieldSpell&&state.slaveUsedTurn!==state.turn&&state.oppHand.some(card=>card.name==='スレイブニール')){
-   actions.push({kind:'slave',score:70+(state.lp[0]<3000?12:0)});
+  if(freeSlot>=0&&state.oppFieldSpell&&state.slaveUsedTurn!==state.turn&&state.oppFieldSpell.name==='ZVｾﾞｱﾙﾊﾞｰｻｽ'){
+   actions.push({kind:'slave',score:88+(state.lp[0]<3000?12:0)});
   }
   if(state.oppFieldSpell&&state.fieldBoostTurn!==state.turn&&hasEleven&&defTotal>0){
    actions.push({kind:'boost',score:84+Math.min(20,defTotal/100)});
@@ -148,12 +148,13 @@ function performOpponentAction(action){
     addLog(`相手：${card.name}を手札から通常召喚（ATK ${card.atk} / DEF ${card.def}）`);
    }
   }else if(action.kind==='slave'&&slot>=0){
+   state.oppHand.push({name:'スレイブニール',atk:1900,def:100,type:'monster'});
    const index=state.oppHand.findIndex(card=>card.name==='スレイブニール');
    if(index>=0){
     state.oppHand.splice(index,1);
     state.oppMonsters[slot]={name:'スレイブニール',atk:1900,def:100};
     state.slaveUsedTurn=state.turn;
-    addLog('相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果！手札からスレイブニールを特殊召喚（ATK 1900 / DEF 100）');
+    addLog('相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果！スレイブニールを手札に生成し、手札から特殊召喚（ATK 1900 / DEF 100）');
    }
   }else if(action.kind==='boost'){
    const myDef=state.myMonsters.filter(Boolean).reduce((sum,monster)=>sum+monster.def,0);
