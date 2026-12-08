@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Yu-Gi-Oh! テキストバトル</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game" id="game">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">Y</span><b>TEXT DUEL</b></div>
+      <div class="turn-chip"><small>ターン</small><strong id="turnNumber">1</strong></div>
+      <button class="icon-btn" id="newGameBtn" aria-label="新しい対戦">↻</button>
+    </header>
+
+    <section class="opponent panel">
+      <div class="duelist">
+        <div class="avatar enemy-avatar">KAIBA</div>
+        <div><strong>KAIBA</strong><div class="lp"><span>LP</span><b id="enemyLp">8000</b></div></div>
+      </div>
+      <div class="enemy-hand" id="enemyHand"></div>
+    </section>
+
+    <section class="battlefield">
+      <div class="row enemy-row">
+        <div class="field-zone"><span>魔<br>法</span></div>
+        <div class="monster-zone" id="enemyMonster"></div>
+        <div class="graveyard"><span>墓地</span><b id="enemyGrave">0</b></div>
+      </div>
+
+      <div class="turn-banner" id="turnBanner"><span>YOUR TURN</span></div>
+
+      <div class="row player-row">
+        <div class="field-zone"><span>魔<br>法</span></div>
+        <div class="monster-zone" id="playerMonster"></div>
+        <div class="graveyard"><span>墓地</span><b id="playerGrave">0</b></div>
+      </div>
+    </section>
+
+    <section class="player panel">
+      <div class="duelist">
+        <div class="avatar player-avatar">YOU</div>
+        <div><strong>YUGI</strong><div class="lp player-lp"><span>LP</span><b id="playerLp">8000</b></div></div>
+      </div>
+      <div class="hand" id="playerHand"></div>
+      <button class="phase-btn" id="phaseBtn">フェイズ終了</button>
+    </section>
+
+    <div class="log" id="log"><span class="log-dot"></span><p id="logText">自分のターン：カードを選んで召喚しよう！</p></div>
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-icon" id="modalIcon">⚡</div>
+      <h2 id="modalTitle">勝利！</h2>
+      <p id="modalText">相手のライフポイントを0にした。</p>
+      <button id="playAgainBtn">もう一度対戦</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
