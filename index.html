@@ -12,7 +12,7 @@
 <div class="topbar"><div class="brand">DUEL ARENA</div><div class="phase" id="phase">ターン 1 · <b>対戦中</b></div><div class="lpbox"><div class="lp"><small>相手</small><strong id="oppLP">8000</strong></div><div class="lp"><small>自分</small><strong id="myLP">8000</strong></div></div></div>
 <div class="arena">
 <div class="side enemy"><small>相手</small><strong id="oppStatus">待機中</strong><div class="opp-hand" id="oppHand" aria-label="相手の手札"></div><div class="field"><div class="zones monster-zones" id="oppMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones" id="oppSpellZones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div><span class="card-info" id="oppCard">ZWｲﾚｳﾞﾝ自在天灼<br>ATK 2350 / DEF 311</span></div>
-<div class="center"><div class="controls"><button id="attackBtn">攻撃</button><button class="primary" id="nextBtn">ターン終了</button></div></div>
+<div class="center"><div class="controls"><button class="primary" id="nextBtn">ターン終了</button></div></div>
 <div class="side"><small>自分</small><strong id="myStatus">行動可能</strong><div class="field"><div class="zones monster-zones" id="myMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div></div>
 </div>
 <div class="log" id="log"></div>
@@ -34,7 +34,6 @@ function render(){
   $('#oppHand').innerHTML=state.oppHand.map(card=>`<span class="hand-card" title="${card.name}">カード裏面</span>`).join('');
   $('#oppCard').innerHTML=state.oppCard?`${state.oppCard.name}<br>ATK ${state.oppCard.atk} / DEF ${state.oppCard.def}`:'';
   $('#myStatus').textContent=state.my?'行動可能':'待機中';
-  $('#attackBtn').disabled=!state.my||locked;
   $('#nextBtn').disabled=!state.my||locked;
 
   [...$('#oppMonsterZones').children].forEach((zone,index)=>{
@@ -49,7 +48,7 @@ function render(){
   });
   [...$('#myMonsterZones').children].forEach((zone,index)=>{
    const monster=state.myMonsters[index];
-   if(monster){zone.classList.add('summoned');zone.innerHTML=`${monster.name}<br>DEF ${monster.def}`;}
+   if(monster){zone.classList.add('summoned');zone.innerHTML=`${monster.name}<br>ATK ${monster.atk} / DEF ${monster.def}`;}
    else{zone.classList.remove('summoned');zone.textContent='モンスター';}
   });
 }
@@ -88,13 +87,15 @@ function reset(){
    normalSummonedTurn:null,
    fieldBoostTurn:null,
    slaveUsedTurn:null,
-   myMonsters:[null,null,null,null]
+   playerAttackTurn:null,
+    myMonsters:[{name:'ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ',atk:3000,def:700},null,null,null]
   };
   locked=false;logEl.innerHTML='';$('#win').classList.remove('show');
   addLog('対戦を開始しました');
   addLog(playerStarts?'先攻：あなたのターン':'後攻：相手のターン');
   render();
   if(!playerStarts)startOpponentTurn();
+   else performPlayerAttacks();
 }
 
 function evaluateOpponentActions(){
@@ -173,6 +174,24 @@ function performOpponentAction(action){
   }
   render();
 }
+function performPlayerAttacks(){
+  if(!state.my||state.playerAttackTurn===state.turn)return;
+  state.playerAttackTurn=state.turn;
+  const soldier=state.myMonsters.find(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
+  if(!soldier)return;
+  for(let attack=0;attack<2&&state.lp[1]>0;attack++){
+   const hope=state.oppMonsters.find(monster=>monster&&monster.name==='Z希望皇ホープ');
+   if(hope&&state.hopeNegatedTurn!==state.turn){
+    state.hopeNegatedTurn=state.turn;
+    addLog('Z希望皇ホープの効果！ ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰの攻撃を無効にした（ターンに1度）');
+    continue;
+   }
+   state.lp[1]=Math.max(0,state.lp[1]-soldier.atk);
+   addLog(`ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰの${attack+1}回目の攻撃！ 相手に${soldier.atk}ダメージ`);
+  }
+  checkWin();
+  render();
+}
 function finishOpponentTurn(){
   const attackers=state.oppMonsters.filter(Boolean).sort((a,b)=>b.atk-a.atk);
   if(attackers.length===0){
@@ -188,6 +207,7 @@ function finishOpponentTurn(){
   checkWin();
   if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
   render();
+  if(state.my&&state.lp[1]>0)performPlayerAttacks();
 }
 function runOpponentAI(){
   if(state.lp[0]<=0||state.lp[1]<=0){checkWin();return;}
@@ -213,19 +233,6 @@ function startOpponentTurn(){
   render();
   setTimeout(runOpponentAI,300);
  }
-$('#attackBtn').onclick=()=>{
- if(!state.my||locked)return;
- const hope=state.oppMonsters.find(monster=>monster&&monster.name==='Z希望皇ホープ');
- if(hope&&state.hopeNegatedTurn!==state.turn){
-  state.hopeNegatedTurn=state.turn;
-  addLog('Z希望皇ホープの効果！ あなたの攻撃を無効にした（ターンに1度）');
-  render();
-  return;
- }
- const damage=1000;
- state.lp[1]=Math.max(0,state.lp[1]-damage);
- addLog(`攻撃！ 相手に${damage}ダメージ`);checkWin();render();
-};
 $('#nextBtn').onclick=()=>{
  if(!state.my||locked)return;
  state.my=false;render();addLog('ターンを終了しました');locked=true;
