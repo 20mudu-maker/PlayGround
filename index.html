@@ -12,7 +12,7 @@
 <div class="topbar"><div class="brand">DUEL ARENA</div><div class="phase" id="phase">ターン 1 · <b>対戦中</b></div><div class="lpbox"><div class="lp"><small>相手</small><strong id="oppLP">8000</strong></div><div class="lp"><small>自分</small><strong id="myLP">8000</strong></div></div></div>
 <div class="arena">
 <div class="side enemy"><small>相手</small><strong id="oppStatus">待機中</strong><div class="opp-hand" id="oppHand" aria-label="相手の手札"></div><div class="field"><div class="zones monster-zones" id="oppMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones" id="oppSpellZones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div><span class="card-info" id="oppCard">ZWｲﾚｳﾞﾝ自在天灼<br>ATK 2350 / DEF 311</span></div>
-<div class="center"><div class="controls"><button id="summonBtn">召喚</button><button class="primary" id="nextBtn">ターン終了</button></div></div>
+<div class="center"><div class="controls"><button id="summonBtn">召喚</button><button id="attackBtn">攻撃</button><button class="primary" id="nextBtn">ターン終了</button></div></div>
 <div class="side"><small>自分</small><strong id="myStatus">行動可能</strong><div class="opp-hand" id="myHand" aria-label="自分の手札"></div><div class="field"><div class="zones monster-zones" id="myMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div></div>
 </div>
 <div class="log" id="log"></div>
@@ -36,6 +36,7 @@ function render(){
   $('#myStatus').textContent=state.my?'行動可能':'待機中';
   $('#myHand').innerHTML=state.myHand.map(card=>`<span class="hand-card" title="${card.name}">${card.name}</span>`).join('');
   $('#summonBtn').disabled=!state.my||locked||state.myHand.length===0||state.myMonsters.every(Boolean)||state.normalSummonUsed;
+  $('#attackBtn').disabled=!state.my||locked||state.playerAttackTurn===state.turn||!state.myMonsters.some(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
   $('#nextBtn').disabled=!state.my||locked;
 
   [...$('#oppMonsterZones').children].forEach((zone,index)=>{
@@ -265,6 +266,10 @@ $('#summonBtn').onclick=()=>{
   addLog(`あなた：${card.name}を手札から召喚（ATK ${card.atk} / DEF ${card.def}）`);
  performPlayerAttacks();
  render();
+};
+$('#attackBtn').onclick=()=>{
+ if(!state.my||locked||state.playerAttackTurn===state.turn)return;
+ performPlayerAttacks();
 };
 $('#nextBtn').onclick=()=>{
  if(!state.my||locked)return;
