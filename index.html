@@ -184,15 +184,16 @@ function performPlayerAttacks(){
   const soldier=state.myMonsters.find(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
   if(!soldier)return;
   state.playerAttackUsed=true;
-  for(let attack=0;attack<2&&state.lp[1]>0;attack++){
-   const hope=state.oppMonsters.find(monster=>monster&&monster.name==='Z希望皇ホープ');
+  state.playerAttackTurn=state.turn;
+  const hope=state.oppMonsters.find(monster=>monster&&monster.name==='Z希望皇ホープ');
+  for(let attack=1;attack<=2&&state.lp[1]>0;attack++){
    if(hope&&state.hopeNegatedTurn!==state.turn){
     state.hopeNegatedTurn=state.turn;
-    addLog('Z希望皇ホープの効果！ ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰの攻撃を無効にした（ターンに1度）');
+    addLog(`Z希望皇ホープの効果！ ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰの${attack}回目の攻撃を無効にした（ターンに1度）`);
     continue;
    }
    state.lp[1]=Math.max(0,state.lp[1]-soldier.atk);
-   addLog(`ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰの${attack+1}回目の攻撃！ 相手に${soldier.atk}ダメージ`);
+   addLog(`ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰの${attack}回目の攻撃！ 相手に${soldier.atk}ダメージ`);
   }
   checkWin();
   render();
