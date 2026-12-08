@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Yu-Gi-Oh! Card Text Duel</title>
+  <style>
+    :root { --gold:#d6aa55; --ink:#08101e; --panel:#111a2a; --cyan:#62d8ec; --red:#e86b78; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; font-family:"Yu Gothic",Meiryo,sans-serif; color:#edf5ff; background:#050914; }
+    #app { height:100vh; min-height:620px; display:grid; grid-template-rows:56px 1fr 174px; position:relative; background:radial-gradient(circle at 50% 42%,#172c50 0,#0a1426 38%,#040713 78%); }
+    #app::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.16; background-image:linear-gradient(30deg,#8dc7ff 1px,transparent 1px),linear-gradient(150deg,#8dc7ff 1px,transparent 1px); background-size:44px 76px; mask-image:linear-gradient(to bottom,transparent 8%,#000 35%,#000 75%,transparent); }
+    header { height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; background:linear-gradient(90deg,#090d18,#18243a,#090d18); border-bottom:1px solid #314361; z-index:3; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:900; letter-spacing:.5px; }
+    .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; border:2px solid #c7ad79; color:#d7c28f; background:#1a1d29; box-shadow:0 0 16px #c7ad7930; }
+    .brand small { display:block; color:#91a0b8; font-size:10px; letter-spacing:2px; }
+    .top-actions { display:flex; gap:8px; }
+    button { border:1px solid #52617a; color:#edf5ff; background:linear-gradient(#263650,#111827); border-radius:7px; cursor:pointer; font-weight:800; }
+    button:hover { filter:brightness(1.16); }
+    .icon-btn { width:38px; height:38px; }
+    .field { position:relative; z-index:1; min-height:0; display:grid; grid-template-columns:150px 1fr 150px; padding:8px 14px 4px; }
+    .side { display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:8px 0; }
+    .avatar { width:104px; height:104px; border:2px solid #5d6d86; border-radius:50%; padding:5px; background:radial-gradient(circle,#263c63,#090d18 65%); position:relative; box-shadow:0 8px 24px #000b; }
+    .avatar.enemy { background:radial-gradient(circle,#6d2c45,#090d18 65%); }
+    .avatar-inner { width:100%; height:100%; border-radius:50%; display:grid; place-items:center; font-size:38px; overflow:hidden; }
+    .lp { min-width:112px; text-align:center; margin-top:-3px; font-size:25px; font-weight:950; color:#fff4bd; text-shadow:0 2px 8px #000; }
+    .lp small { display:block; color:#91a0b8; font-size:10px; letter-spacing:2px; }
+    .deck-pile { width:64px; height:88px; border-radius:5px; border:2px solid #69738a; background:repeating-linear-gradient(135deg,#17203a 0,#17203a 5px,#273553 5px,#273553 7px); box-shadow:5px 5px 0 #080c16, 7px 7px 0 #3e4961; display:grid; place-items:center; color:#9dabc2; font-size:11px; }
+    .board { display:grid; grid-template-rows:1fr 36px 1fr; gap:4px; min-width:0; }
+    .zone-row { display:grid; grid-template-columns:repeat(5, minmax(64px,92px)); justify-content:center; gap:10px; align-items:center; }
+    .zone { height:112px; max-width:92px; border:1px solid #52647e80; background:#09101fa8; border-radius:5px; position:relative; display:grid; place-items:center; }
+    .zone::after { content:""; width:22px; height:22px; border:1px solid #52647e55; border-radius:50%; }
+    .divider { text-align:center; color:#91a7c5; font-size:11px; letter-spacing:3px; display:flex; align-items:center; gap:10px; }
+    .divider::before,.divider::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,transparent,#52647e); }
+    .divider::after { transform:scaleX(-1); }
+    .hand { height:174px; display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 174px 12px; background:linear-gradient(180deg,#080e1aee,#050811); border-top:1px solid #26334a; z-index:4; position:relative; }
+    .card { width:104px; height:150px; flex:0 0 104px; border-radius:7px; border:2px solid #aaa27f; background:linear-gradient(145deg,#e7dda7,#94804c); color:#171712; padding:5px; box-shadow:0 5px 12px #000a; position:relative; cursor:pointer; transition:.16s transform,.16s filter; overflow:hidden; }
+    .card:hover { transform:translateY(-14px) scale(1.03); z-index:5; }
+    .card.selected { transform:translateY(-20px); box-shadow:0 0 0 2px #75e4ff,0 12px 20px #000c; }
+    .card-name { height:21px; border:1px solid #635d43; border-radius:3px; padding:2px 4px; font-size:10px; font-weight:950; white-space:nowrap; overflow:hidden; }
+    .art { height:74px; margin:3px 0; border:1px solid #77705a; background:linear-gradient(135deg,#6dc7dc,#2a3d69 48%,#b45e86); position:relative; display:grid; place-items:center; font-size:35px; }
+    .art::after { content:"✦"; position:absolute; right:5px; bottom:-2px; color:#fff8c8; text-shadow:0 1px #000; }
+    .card-effect { height:38px; border-top:1px solid #756d50; padding-top:3px; font-size:8px; line-height:1.25; font-weight:700; }
+    .stats { position:absolute; right:4px; bottom:3px; font-size:9px; font-weight:950; }
+    .spell .art { background:linear-gradient(135deg,#5dd4b5,#3e6c72 52%,#31524b); }
+    .spell { border-color:#79bba4; }
+    .trap { border-color:#ad7bc1; background:linear-gradient(145deg,#d5addd,#79558a); }
+    .trap .art { background:linear-gradient(135deg,#cba3dc,#6a467d 52%,#372a56); }
+    .card.mini { width:104px; height:150px; position:absolute; }
+    .board .card { cursor:default; }
+    .board .card:hover { transform:none; }
+    .board .card.attack { transform:rotate(0deg); }
+    .board .card.defense { transform:rotate(-90deg) scale(.86); }
+    .phase { position:absolute; right:18px; bottom:55px; z-index:6; text-align:right; }
+    .phase-label { color:#9fb2cd; font-size:10px; letter-spacing:2px; }
+    .phase-name { font-size:18px; font-weight:950; margin:3px 0 8px; }
+    #endBtn { height:38px; padding:0 16px; border-color:#a7b0a0; }
+    #log { position:absolute; left:18px; bottom:12px; width:300px; min-height:42px; z-index:6; color:#c3cde0; font-size:11px; line-height:1.4; pointer-events:none; }
+    #toast { position:absolute; left:50%; top:45%; transform:translate(-50%, -50%) scale(.8); z-index:20; padding:12px 20px; border-radius:8px; background:#0b1220e8; border:1px solid #d3c18b; font-size:18px; font-weight:950; opacity:0; transition:.25s; pointer-events:none; }
+    #toast.show { opacity:1; transform:translate(-50%, -50%) scale(1); }
+    .modal { position:absolute; inset:0; z-index:30; display:none; place-items:center; background:#03050cba; backdrop-filter:blur(5px); }
+    .modal.show { display:grid; }
+    .modal-card { width:min(410px,calc(100% - 30px)); border:1px solid #6b7992; border-radius:12px; background:#111827; padding:24px; text-align:center; box-shadow:0 20px 60px #000; }
+    .modal-card h1 { margin:8px 0; }
+    .modal-card p { color:#abb7ca; font-size:13px; }
+    .modal-card button { height:42px; padding:0 20px; margin-top:8px; }
+    @media(max-width:760px) { #app{grid-template-rows:50px 1fr 144px;min-height:540px}.field{grid-template-columns:72px 1fr 72px;padding-inline:4px}.avatar{width:58px;height:58px}.avatar-inner{font-size:22px}.lp{min-width:68px;font-size:17px}.deck-pile{width:42px;height:58px}.zone-row{grid-template-columns:repeat(5,minmax(48px,68px));gap:3px}.zone{height:82px}.board{grid-template-rows:1fr 24px 1fr}.hand{height:144px;padding:6px 0 8px;gap:4px}.card{width:82px;height:128px;flex-basis:82px;padding:4px}.art{height:60px;font-size:28px}.card-effect{height:34px;font-size:7px}.card-name{height:18px;font-size:8px}.board .card{width:82px;height:128px}.phase{right:8px;bottom:34px}.phase-name{font-size:14px}.hand .card{width:72px;flex-basis:72px}.hand .card:nth-of-type(n+6){display:none}header{height:50px;padding-inline:10px}.brand{font-size:13px}.brand small{font-size:8px}.top-actions{gap:4px}.icon-btn{width:34px;height:34px}#log{display:none} }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header><div class="brand"><div class="brand-mark">王</div><div>遊戯王 <small>CARD TEXT DUEL</small></div></div><div class="top-actions"><button class="icon-btn" id="soundBtn" title="Sound">♪</button><button class="icon-btn" id="resetBtn" title="Restart">↻</button></div></header>
+    <main class="field">
+      <div class="side"><div class="deck-pile" id="enemyDeck">DECK</div><div class="avatar enemy"><div class="avatar-inner">👺</div></div><div class="lp"><small>ENEMY LP</small><span id="enemyLp">800</span></div></div>
+      <div class="board">
+        <div class="zone-row" id="enemyZones"></div><div class="divider">VS</div><div class="zone-row" id="playerZones"></div>
+      </div>
+      <div class="side"><div class="deck-pile" id="playerDeck">DECK</div><div class="avatar"><div class="avatar-inner">🧙</div></div><div class="lp"><small>YOUR LP</small><span id="playerLp">800</span></div></div>
+      <div id="log">カードを選択してフィールドに召喚！</div>
+    </main>
+    <section class="hand" id="hand"></section>
+    <div class="phase"><div class="phase-label">現在フェイズ</div><div class="phase-name" id="phaseName">MAIN PHASE</div><button id="endBtn">ターン終了 ▶</button></div>
+    <div id="toast"></div>
+    <div class="modal show" id="startModal"><div class="modal-card"><div style="font-size:45px">王</div><h1>CARD TEXT DUEL</h1><p>カードの効果を読んで戦略的に戦う<br>相手のLPを0にしよう！</p><button id="startBtn">デュエル開始</button></div></div>
+  </div>
+<script>
+const cards=[
+ {name:'蒼眼の竜騎士',type:'monster',atk:4,icon:'🐉',effect:'攻撃力 400。召喚時、相手に100ダメージ。'},
+ {name:'炎の剣士',type:'monster',atk:3,icon:'🗡️',effect:'攻撃力 300。バトルフェイズに強力。'},
+ {name:'光の癒し手',type:'spell',atk:0,icon:'✨',effect:'LPを250回復する。'},
+ {name:'雷の一撃',type:'spell',atk:2,icon:'⚡',effect:'相手フィールドを攻撃して100ダメージ。'},
+ {name:'闇の守護者',type:'monster',atk:2,icon:'🛡️',effect:'守備にするとダメージを軽減する。'},
+ {name:'時のカード',type:'trap',atk:1,icon:'🕰️',effect:'相手ターン終了時、相手に150ダメージ。'},
+ {name:'星の賢者',type:'spell',atk:0,icon:'🔮',effect:'カードを1枚ドローする。'},
+ {name:'氷の魔導士',type:'monster',atk:3,icon:'🧊',effect:'召喚時、相手モンスターを凍結。'}
+];
+let playerLp=800,enemyLp=800,hand=[],pZone=[null,null,null,null,null],eZone=[null,null,null,null,null],selected=null,turn=1,sound=true;
+const handEl=document.getElementById('hand'),playerZones=document.getElementById('playerZones'),enemyZones=document.getElementById('enemyZones');
+function makeCard(c,mini=false){const el=document.createElement('div');el.className=`card ${c.type}${mini?' mini':''}`;el.innerHTML=`<div class="card-name">${c.name}</div><div class="art">${c.icon}</div><div class="card-effect">${c.effect}</div>${c.type==='monster'?`<div class="stats">ATK/${c.atk*100}</div>`:''}`;return el}
+function renderZones(){[playerZones,enemyZones].forEach((el,i)=>{el.innerHTML='';const zone=i?pZone:eZone;zone.forEach((c,j)=>{const z=document.createElement('div');z.className='zone';z.dataset.i=j;if(c){const m=makeCard(c,true);m.classList.add(c.pos||'attack');z.appendChild(m)}z.onclick=()=>i?null:placeInZone(j);el.appendChild(z)})})}
+function renderHand(){handEl.innerHTML='';hand.forEach((c,i)=>{const el=makeCard(c);el.onclick=()=>selectCard(i);if(selected===i)el.classList.add('selected');handEl.appendChild(el)})}
+function selectCard(i){selected=selected===i?null:i;renderHand();if(selected!==null){toast(cards[hand[selected].name]?hand[selected].name:'カードを選択')}}
+function placeInZone(i){if(selected===null)return;const c=hand[selected];if(pZone[i]){log('そのゾーンは使用中です');return}if(c.type==='monster'){pZone[i]={...c,pos:'attack'};hand.splice(selected,1);playerLp=Math.max(0,playerLp);if(c.name==='蒼眼の竜騎士'){enemyLp=Math.max(0,enemyLp-100);log('蒼眼の竜騎士の効果！相手に100ダメージ')}else log(`${c.name}を召喚した`)}else if(c.type==='spell'){if(c.name==='光の癒し手'){playerLp=Math.min(800,playerLp+250);log('光の癒し手！LPが250回復')}else if(c.name==='雷の一撃'){enemyLp=Math.max(0,enemyLp-100);log('雷の一撃！相手に100ダメージ')}else if(c.name==='星の賢者'){draw();log('星の賢者！カードを1枚ドロー')}hand.splice(selected,1)}else{pZone[i]={...c,pos:'defense'};hand.splice(selected,1);log('時のカードをセットした')}selected=null;render();checkWin()}
+function draw(){if(hand.length<6)hand.push(cards[Math.floor(Math.random()*cards.length)])}
+function endTurn(){if(!document.getElementById('startModal').classList.contains('show')){enemyTurn();}}
+function enemyTurn(){document.getElementById('phaseName').textContent='ENEMY TURN';document.getElementById('endBtn').disabled=true;setTimeout(()=>{let spot=eZone.findIndex(v=>!v);if(spot>=0){const pool=cards.filter(c=>c.type==='monster');const c={...pool[Math.floor(Math.random()*pool.length)],pos:'attack'};eZone[spot]=c;log(`相手は${c.name}を召喚した`)}enemyAttack();render();checkWin();setTimeout(()=>{if(hand.length<6)draw();document.getElementById('phaseName').textContent='MAIN PHASE';document.getElementById('endBtn').disabled=false;render();toast('あなたのターン')},900)},500)}
+function enemyAttack(){const e=eZone.find(c=>c);const p=pZone.find(c=>c);if(e){if(p){const ei=eZone.findIndex(c=>c),pi=pZone.findIndex(c=>c);const ed=eZone[ei],pd=pZone[pi];if(ed.atk>pd.atk){playerLp=Math.max(0,playerLp-(ed.atk-pd.atk)*100);pZone[pi]=null;log(`${ed.name}が攻撃！プレイヤーに${(ed.atk-pd.atk)*100}ダメージ`)}else if(ed.atk<pd.atk){enemyLp=Math.max(0,enemyLp-(pd.atk-ed.atk)*100);log(`${pd.name}が反撃！相手に${(pd.atk-ed.atk)*100}ダメージ`)}else{pZone[pi]=null;eZone[ei]=null;log('お互いのモンスターが戦闘で破壊された')}}else{playerLp=Math.max(0,playerLp-e.atk*100);log(`${e.name}が直接攻撃！${e.atk*100}ダメージ`)}}}
+function checkWin(){if(playerLp<=0||enemyLp<=0){const win=enemyLp<=0;setTimeout(()=>{document.querySelector('#startModal h1').textContent=win?'あなたの勝利！':'相手の勝利';document.querySelector('#startModal p').innerHTML=win?'素晴らしいデュエルでした！':'次こそ勝利を掴もう！';document.getElementById('startBtn').textContent='もう一度デュエル';document.getElementById('startModal').classList.add('show')},300)}}
+function render(){document.getElementById('playerLp').textContent=playerLp;document.getElementById('enemyLp').textContent=enemyLp;document.getElementById('playerDeck').textContent=`DECK ${cards.length}`;renderHand();renderZones()}
+function log(s){document.getElementById('log').textContent=s}
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(t.hide);t.hide=setTimeout(()=>t.classList.remove('show'),700)}
+function reset(){playerLp=800;enemyLp=800;hand=[];pZone=[null,null,null,null,null];eZone=[null,null,null,null,null];selected=null;for(let i=0;i<5;i++)draw();render();log('カードを選択してフィールドに召喚！')}
+document.getElementById('startBtn').onclick=()=>{document.getElementById('startModal').classList.remove('show');reset();toast('デュエル開始')};document.getElementById('endBtn').onclick=endTurn;document.getElementById('resetBtn').onclick=()=>reset();document.getElementById('soundBtn').onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?'♪':'×'};reset();
+</script>
+</body>
+</html>
