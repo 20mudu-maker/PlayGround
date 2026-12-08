@@ -12,8 +12,8 @@
 <div class="topbar"><div class="brand">DUEL ARENA</div><div class="phase" id="phase">ターン 1 · <b>対戦中</b></div><div class="lpbox"><div class="lp"><small>相手</small><strong id="oppLP">8000</strong></div><div class="lp"><small>自分</small><strong id="myLP">8000</strong></div></div></div>
 <div class="arena">
 <div class="side enemy"><small>相手</small><strong id="oppStatus">待機中</strong><div class="opp-hand" id="oppHand" aria-label="相手の手札"></div><div class="field"><div class="zones monster-zones" id="oppMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones" id="oppSpellZones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div><span class="card-info" id="oppCard">ZWｲﾚｳﾞﾝ自在天灼<br>ATK 2350 / DEF 311</span></div>
-<div class="center"><div class="controls"><button class="primary" id="nextBtn">ターン終了</button></div></div>
-<div class="side"><small>自分</small><strong id="myStatus">行動可能</strong><div class="field"><div class="zones monster-zones" id="myMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div></div>
+<div class="center"><div class="controls"><button id="summonBtn">召喚</button><button class="primary" id="nextBtn">ターン終了</button></div></div>
+<div class="side"><small>自分</small><strong id="myStatus">行動可能</strong><div class="opp-hand" id="myHand" aria-label="自分の手札"></div><div class="field"><div class="zones monster-zones" id="myMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div></div>
 </div>
 <div class="log" id="log"></div>
 </div>
@@ -34,6 +34,8 @@ function render(){
   $('#oppHand').innerHTML=state.oppHand.map(card=>`<span class="hand-card" title="${card.name}">カード裏面</span>`).join('');
   $('#oppCard').innerHTML=state.oppCard?`${state.oppCard.name}<br>ATK ${state.oppCard.atk} / DEF ${state.oppCard.def}`:'';
   $('#myStatus').textContent=state.my?'行動可能':'待機中';
+  $('#myHand').innerHTML=state.myHand.map(card=>`<span class="hand-card" title="${card.name}">${card.name}</span>`).join('');
+  $('#summonBtn').disabled=!state.my||locked||state.myHand.length===0||state.myMonsters.every(Boolean)||state.normalSummonUsed;
   $('#nextBtn').disabled=!state.my||locked;
 
   [...$('#oppMonsterZones').children].forEach((zone,index)=>{
@@ -88,7 +90,9 @@ function reset(){
    fieldBoostTurn:null,
    slaveUsedTurn:null,
    playerAttackTurn:null,
-    myMonsters:[{name:'ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ',atk:3000,def:700},null,null,null]
+    normalSummonUsed:false,
+    myHand:[{name:'ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ',atk:3000,def:700,type:'monster'}],
+    myMonsters:[null,null,null,null]
   };
   locked=false;logEl.innerHTML='';$('#win').classList.remove('show');
   addLog('対戦を開始しました');
@@ -176,9 +180,9 @@ function performOpponentAction(action){
 }
 function performPlayerAttacks(){
   if(!state.my||state.playerAttackTurn===state.turn)return;
-  state.playerAttackTurn=state.turn;
   const soldier=state.myMonsters.find(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
   if(!soldier)return;
+  state.playerAttackTurn=state.turn;
   for(let attack=0;attack<2&&state.lp[1]>0;attack++){
    const hope=state.oppMonsters.find(monster=>monster&&monster.name==='Z希望皇ホープ');
    if(hope&&state.hopeNegatedTurn!==state.turn){
@@ -199,13 +203,29 @@ function finishOpponentTurn(){
   }else{
    for(const monster of attackers){
     if(state.lp[0]<=0)break;
-    const damage=Math.min(state.lp[0],monster.atk);
-    state.lp[0]-=damage;
-    addLog(`相手：${monster.name}の攻撃！ あなたに${damage}ダメージ`);
+    if(!state.oppMonsters.includes(monster))continue;
+    const soldier=state.myMonsters.find(card=>card&&card.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
+    if(!soldier){
+     const damage=Math.min(state.lp[0],monster.atk);
+     state.lp[0]-=damage;
+     addLog(`相手：${monster.name}の攻撃！ あなたに${damage}ダメージ`);
+     continue;
+    }
+    addLog(`相手：${monster.name}がｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰを攻撃！`);
+    if(monster.atk<=soldier.atk)state.oppMonsters[state.oppMonsters.indexOf(monster)]=null;
+    if(monster.atk>=soldier.atk){
+     if(soldier.def>=350){
+      soldier.def-=350;
+      addLog(`破壊を防いだ！ ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰのDEFが350下がり、${soldier.def}になった`);
+     }else{
+      state.myMonsters[state.myMonsters.indexOf(soldier)]=null;
+      addLog('DEFが足りず、ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰが破壊された');
+     }
+    }
    }
   }
   checkWin();
-  if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
+  if(state.lp[0]>0){state.turn++;state.my=true;state.normalSummonUsed=false;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
   render();
   if(state.my&&state.lp[1]>0)performPlayerAttacks();
 }
@@ -233,6 +253,19 @@ function startOpponentTurn(){
   render();
   setTimeout(runOpponentAI,300);
  }
+$('#summonBtn').onclick=()=>{
+ if(!state.my||locked||state.normalSummonUsed||state.myHand.length===0)return;
+ const slot=state.myMonsters.findIndex(monster=>monster===null);
+ if(slot<0)return;
+ const index=state.myHand.findIndex(card=>card.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
+ if(index<0)return;
+ const card=state.myHand.splice(index,1)[0];
+ state.myMonsters[slot]={name:card.name,atk:card.atk,def:card.def};
+ state.normalSummonUsed=true;
+  addLog(`あなた：${card.name}を手札から召喚（ATK ${card.atk} / DEF ${card.def}）`);
+ performPlayerAttacks();
+ render();
+};
 $('#nextBtn').onclick=()=>{
  if(!state.my||locked)return;
  state.my=false;render();addLog('ターンを終了しました');locked=true;
