@@ -132,13 +132,15 @@ function startOpponentTurn(){
   setTimeout(()=>{
    if(!state.oppFieldSpell)return;
    if(state.slaveUsedTurn===state.turn)return;
+   const slaveIndex=state.oppHand.findIndex(card=>card.name==='スレイブニール');
    const slot=state.oppMonsters.findIndex(monster=>monster===null);
-   if(slot>=0){
+   if(slaveIndex>=0&&slot>=0){
+    state.oppHand.splice(slaveIndex,1);
     state.oppMonsters[slot]={name:'スレイブニール',atk:1900,def:100};
     state.slaveUsedTurn=state.turn;
-    addLog('相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果！スレイブニールを特殊召喚（ATK 1900 / DEF 100）');
+    addLog('相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果！手札からスレイブニールを特殊召喚（ATK 1900 / DEF 100）');
     render();
-   }else addLog('相手：モンスターゾーンが空いていないためスレイブニールを特殊召喚できません');
+   }
   },500);
   setTimeout(()=>{
    if(!state.oppFieldSpell){
