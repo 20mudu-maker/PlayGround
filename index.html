@@ -12,7 +12,7 @@
 <div class="topbar"><div class="brand">DUEL ARENA</div><div class="phase" id="phase">ターン 1 · <b>対戦中</b></div><div class="lpbox"><div class="lp"><small>相手</small><strong id="oppLP">8000</strong></div><div class="lp"><small>自分</small><strong id="myLP">8000</strong></div></div></div>
 <div class="arena">
 <div class="side enemy"><small>相手</small><strong id="oppStatus">待機中</strong><div class="opp-hand" id="oppHand" aria-label="相手の手札"></div><div class="field"><div class="zones monster-zones" id="oppMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones" id="oppSpellZones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div><span class="card-info" id="oppCard">ZWｲﾚｳﾞﾝ自在天灼<br>ATK 2350 / DEF 311</span></div>
-<div class="center"><div class="controls"><button id="summonBtn">召喚</button><button id="attackBtn">攻撃</button><button class="primary" id="nextBtn">ターン終了</button></div></div>
+<div class="center"><div class="controls"><button id="summonBtn">召喚</button><button id="zxwBtn">ZXW発動</button><button id="attackBtn">攻撃</button><button class="primary" id="nextBtn">ターン終了</button></div></div>
 <div class="side"><small>自分</small><strong id="myStatus">行動可能</strong><div class="opp-hand" id="myHand" aria-label="自分の手札"></div><div class="field"><div class="zones monster-zones" id="myMonsterZones"><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div><div class="zone">モンスター</div></div><div class="zones spell-zones"><div class="zone">魔法・罠</div><div class="zone">魔法・罠</div></div></div></div>
 </div>
 <div class="log" id="log"></div>
@@ -35,14 +35,19 @@ function render(){
   $('#oppCard').innerHTML=state.oppCard?`${state.oppCard.name}<br>ATK ${state.oppCard.atk} / DEF ${state.oppCard.def}`:'';
   $('#myStatus').textContent=state.my?'行動可能':'待機中';
   $('#myHand').innerHTML=state.myHand.map(card=>`<span class="hand-card" title="${card.name}">${card.name}</span>`).join('');
-  $('#summonBtn').disabled=!state.my||locked||state.myHand.length===0||state.myMonsters.every(Boolean)||state.normalSummonUsed;
-  $('#attackBtn').disabled=!state.my||locked||state.turn===1||state.playerAttackCount>=2||!state.myMonsters.some(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
-  $('#nextBtn').disabled=!state.my||locked;
+  $('#summonBtn').disabled=!state.my||locked||!state.myHand.some(card=>card.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ')||state.myMonsters.every(Boolean)||state.normalSummonUsed||state.pendingZXW;
+  $('#zxwBtn').disabled=!state.my||locked||(!state.pendingZXW&&(!state.myHand.some(card=>card.name==='ZXWｱｸﾛｽｿｳﾙ'&&card.type==='spell')||!state.myHand.some(card=>card.type==='monster')||!state.oppMonsters.some(Boolean)||state.myMonsters.every(Boolean)));
+  $('#zxwBtn').textContent=state.pendingZXW?'対象選択中（取消）':'ZXW発動';
+  $('#attackBtn').disabled=!state.my||locked||state.turn===1||state.playerCannotAttackTurn===state.turn||state.playerAttackCount>=2||!state.myMonsters.some(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ')||state.pendingZXW;
+  $('#nextBtn').disabled=!state.my||locked||state.pendingZXW;
 
   [...$('#oppMonsterZones').children].forEach((zone,index)=>{
    const monster=state.oppMonsters[index];
    zone.classList.toggle('summoned',Boolean(monster));
    zone.innerHTML=monster?`${monster.name}<br>ATK ${monster.atk} / DEF ${monster.def}`:'モンスター';
+   zone.style.cursor=state.pendingZXW&&monster?'crosshair':'';
+   zone.style.outline=state.pendingZXW&&monster?'2px solid #d8b768':'';
+   zone.onclick=state.pendingZXW&&monster?()=>resolveZXWTarget(index):null;
   });
   [...$('#oppSpellZones').children].forEach((zone,index)=>{
    const spell=index===0?state.oppFieldSpell:null;
@@ -93,8 +98,10 @@ function reset(){
    playerAttackTurn:null,
    playerAttackCount:0,
    playerAttackUsed:false,
+   playerCannotAttackTurn:null,
+   pendingZXW:false,
    normalSummonUsed:false,
-    myHand:[{name:'ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ',atk:3000,def:700,type:'monster'}],
+    myHand:[{name:'ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ',atk:3000,def:700,type:'monster'},{name:'ZXWｱｸﾛｽｿｳﾙ',type:'spell'}],
     myMonsters:[null,null,null,null]
   };
   locked=false;logEl.innerHTML='';$('#win').classList.remove('show');
@@ -181,7 +188,7 @@ function performOpponentAction(action){
   render();
 }
 function performPlayerAttack(){
-  if(!state.my||state.turn===1||state.playerAttackCount>=2)return;
+  if(!state.my||state.turn===1||state.playerCannotAttackTurn===state.turn||state.pendingZXW||state.playerAttackCount>=2)return;
   const soldier=state.myMonsters.find(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
   if(!soldier||state.lp[1]<=0)return;
   state.playerAttackCount++;
@@ -196,6 +203,22 @@ function performPlayerAttack(){
    addLog(`ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰの${attackNumber}回目の攻撃！ 相手に${soldier.atk}ダメージ`);
   }
   checkWin();
+  render();
+}
+function resolveZXWTarget(targetIndex){
+  if(!state.my||locked||!state.pendingZXW||!state.oppMonsters[targetIndex])return;
+  const spellIndex=state.myHand.findIndex(card=>card.name==='ZXWｱｸﾛｽｿｳﾙ'&&card.type==='spell');
+  const monsterIndex=state.myHand.findIndex(card=>card.type==='monster');
+  const slot=state.myMonsters.findIndex(monster=>monster===null);
+  if(spellIndex<0||monsterIndex<0||slot<0){state.pendingZXW=false;render();return;}
+  const released=state.oppMonsters[targetIndex];
+  const card=state.myHand.splice(monsterIndex,1)[0];
+  state.myHand.splice(state.myHand.findIndex(handCard=>handCard.name==='ZXWｱｸﾛｽｿｳﾙ'),1);
+  state.oppMonsters[targetIndex]=null;
+  state.myMonsters[slot]={name:card.name,atk:card.atk,def:card.def};
+  state.pendingZXW=false;
+  state.playerCannotAttackTurn=state.turn;
+  addLog(`ZXWｱｸﾛｽｿｳﾙを発動！ 相手の${released.name}をリリースし、${card.name}を手札から特殊召喚。このターン攻撃できません`);
   render();
 }
 function finishOpponentTurn(){
@@ -266,8 +289,16 @@ $('#summonBtn').onclick=()=>{
   addLog(`あなた：${card.name}を手札から召喚（ATK ${card.atk} / DEF ${card.def}）`);
  render();
 };
+$('#zxwBtn').onclick=()=>{
+ if(!state.my||locked)return;
+ if(state.pendingZXW){state.pendingZXW=false;addLog('ZXWｱｸﾛｽｿｳﾙの対象選択を取り消しました');render();return;}
+ if(!state.myHand.some(card=>card.name==='ZXWｱｸﾛｽｿｳﾙ'&&card.type==='spell')||!state.myHand.some(card=>card.type==='monster')||!state.oppMonsters.some(Boolean)||state.myMonsters.every(Boolean))return;
+ state.pendingZXW=true;
+ addLog('ZXWｱｸﾛｽｿｳﾙ：リリースする相手モンスターを選んでください');
+ render();
+};
 $('#attackBtn').onclick=()=>{
- if(!state.my||locked||state.turn===1||state.playerAttackCount>=2)return;
+ if(!state.my||locked||state.turn===1||state.playerCannotAttackTurn===state.turn||state.pendingZXW||state.playerAttackCount>=2)return;
  performPlayerAttack();
 };
 $('#nextBtn').onclick=()=>{
