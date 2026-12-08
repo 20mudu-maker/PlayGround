@@ -1,65 +1,66 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>Yu-Gi-Oh! テキストバトル</title>
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DUEL TEXTS</title>
+<style>
+:root{--gold:#d8b45b;--cyan:#79d9ff;--red:#e15b60;--ink:#090b12;--panel:#121725}
+*{box-sizing:border-box}body{margin:0;background:#090b12;color:#edf3ff;font-family:'Yu Gothic','Hiragino Kaku Gothic ProN',sans-serif;overflow:hidden;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#20293e 0,#111521 38%,#08090d 100%);z-index:-2}
+body:after{content:"";position:fixed;inset:0;opacity:.12;z-index:-1;background-image:linear-gradient(30deg,#fff 1px,transparent 1px),linear-gradient(150deg,#fff 1px,transparent 1px);background-size:38px 66px}
+#app{height:100vh;display:grid;grid-template-rows:58px 1fr 132px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-bottom:1px solid #30384d;background:rgba(9,11,18,.78)}
+.brand{font-family:Georgia,serif;font-size:20px;letter-spacing:5px}.brand b{color:var(--gold)}
+.life{display:flex;align-items:center;gap:14px}.lifeBox{text-align:center}.lifeBox small{display:block;color:#99a4b9;font-size:10px}.lifeBox strong{font-size:19px}.lifeBox.you strong{color:#83e0ff}.lifeBox.enemy strong{color:#ff9b9b}
+.phase{font-size:12px;color:var(--gold);letter-spacing:2px;text-transform:uppercase}
+.board{position:relative;display:grid;grid-template-rows:94px 1fr 94px;padding:10px 22px;min-height:0}.row{display:flex;justify-content:center;align-items:center;gap:10px}
+.field{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(72vw,860px);height:min(46vh,420px);border:1px solid #4c5470;border-radius:50%;background:rgba(22,29,47,.38);box-shadow:0 0 35px #1b263b inset}.field:before,.field:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #4d5870;border-radius:50%}.field:before{width:52%;height:72%}.field:after{width:15%;height:28%}
+.enemyRow,.playerRow{position:relative;z-index:2}.enemyRow{align-items:flex-start}.playerRow{align-items:flex-end}
+.card{position:relative;width:84px;height:118px;border-radius:7px;border:1px solid #69738e;background:linear-gradient(145deg,#252b3c,#11141d);box-shadow:0 5px 14px #0009;padding:5px 6px;color:#fff;cursor:pointer;transition:.16s;flex-shrink:0}.card:hover{transform:translateY(-8px);filter:brightness(1.15)}.card.selected{outline:2px solid var(--gold);transform:translateY(-10px)}
+.card .name{height:25px;font-size:10px;font-weight:bold;border-bottom:1px solid #5c667e;overflow:hidden}.card .art{height:45px;margin:4px 0;background:linear-gradient(135deg,#26334e,#0c0f18);border:1px solid #536080;display:grid;place-items:center;font-size:30px}.card .stats{display:flex;justify-content:space-between;font-size:11px;color:#ffd98a}.card .text{font-size:7px;color:#b8c1d3;height:17px;overflow:hidden}.card.magic{background:linear-gradient(145deg,#1a4a5a,#101820)}.card.trap{background:linear-gradient(145deg,#54305c,#15131c)}
+.card.back{background:repeating-linear-gradient(45deg,#1d2941 0,#1d2941 8px,#24314d 8px,#24314d 16px)}.card.back>*{display:none}
+.card.back:after{content:"";position:absolute;inset:8px;border:1px solid #7d91b8;border-radius:4px}
+.zoneLabel{position:absolute;color:#707b94;font-size:9px;letter-spacing:2px}.enemyLabel{top:5px}.playerLabel{bottom:5px}
+.hand{background:rgba(8,10,16,.92);border-top:1px solid #30384d;display:flex;align-items:center;gap:12px;padding:8px 18px}.handTitle{width:90px;font-size:11px;color:#9ea8bd}.handTitle strong{display:block;font-size:16px;color:#fff}.handCards{display:flex;gap:8px;overflow-x:auto;min-width:0}.handCards .card{width:78px;height:112px}.handCards .card:hover{transform:translateY(-5px)}
+.actions{margin-left:auto;display:grid;grid-template-columns:repeat(2,82px);gap:7px}.actions button{height:38px;border:1px solid #58627a;background:#171d2b;color:#dfe6f5;border-radius:4px;font-size:11px;cursor:pointer}.actions button.primary{border-color:#b99d5a;color:#ffe39a}.actions button:disabled{opacity:.35;cursor:not-allowed}
+.log{position:absolute;right:18px;top:54px;width:220px;background:rgba(8,10,16,.75);border-left:1px solid #454d61;padding:8px 10px;font-size:11px;color:#abb5c7;z-index:5;max-height:170px;overflow:hidden}.log div{margin:3px 0}.log div:first-child{color:#e8d49a}
+.modal{position:absolute;inset:0;background:rgba(5,7,11,.92);z-index:20;display:none;place-items:center}.modal.show{display:grid}.modalContent{text-align:center}.modalContent h1{font-family:Georgia,serif;letter-spacing:8px;font-size:42px;margin:0 0 10px}.modalContent p{color:#abb5c7}.modalContent button{margin-top:18px;padding:12px 28px;border:1px solid var(--gold);background:#171724;color:#ffe39a;letter-spacing:3px}
+@media(max-width:700px){#app{grid-template-rows:52px 1fr 118px}.top{padding:6px 8px}.brand{font-size:14px}.phase{display:none}.board{padding:6px 4px}.field{width:94vw;height:44vh}.card{width:64px;height:90px}.card .name{height:20px;font-size:8px}.card .art{height:32px;font-size:22px}.card .text{display:none}.row{gap:5px}.hand{padding:6px}.handTitle{display:none}.handCards .card{width:66px;height:94px}.actions{grid-template-columns:repeat(2,64px)}.actions button{height:34px;font-size:9px}.log{display:none}.life{gap:6px}.lifeBox strong{font-size:15px}}
+</style>
 </head>
-<body>
-  <main class="game" id="game">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">Y</span><b>TEXT DUEL</b></div>
-      <div class="turn-chip"><small>ターン</small><strong id="turnNumber">1</strong></div>
-      <button class="icon-btn" id="newGameBtn" aria-label="新しい対戦">↻</button>
-    </header>
-
-    <section class="opponent panel">
-      <div class="duelist">
-        <div class="avatar enemy-avatar">KAIBA</div>
-        <div><strong>KAIBA</strong><div class="lp"><span>LP</span><b id="enemyLp">8000</b></div></div>
-      </div>
-      <div class="enemy-hand" id="enemyHand"></div>
-    </section>
-
-    <section class="battlefield">
-      <div class="row enemy-row">
-        <div class="field-zone"><span>魔<br>法</span></div>
-        <div class="monster-zone" id="enemyMonster"></div>
-        <div class="graveyard"><span>墓地</span><b id="enemyGrave">0</b></div>
-      </div>
-
-      <div class="turn-banner" id="turnBanner"><span>YOUR TURN</span></div>
-
-      <div class="row player-row">
-        <div class="field-zone"><span>魔<br>法</span></div>
-        <div class="monster-zone" id="playerMonster"></div>
-        <div class="graveyard"><span>墓地</span><b id="playerGrave">0</b></div>
-      </div>
-    </section>
-
-    <section class="player panel">
-      <div class="duelist">
-        <div class="avatar player-avatar">YOU</div>
-        <div><strong>YUGI</strong><div class="lp player-lp"><span>LP</span><b id="playerLp">8000</b></div></div>
-      </div>
-      <div class="hand" id="playerHand"></div>
-      <button class="phase-btn" id="phaseBtn">フェイズ終了</button>
-    </section>
-
-    <div class="log" id="log"><span class="log-dot"></span><p id="logText">自分のターン：カードを選んで召喚しよう！</p></div>
-    <div class="toast" id="toast"></div>
-  </main>
-
-  <div class="modal" id="modal" hidden>
-    <div class="modal-card">
-      <div class="modal-icon" id="modalIcon">⚡</div>
-      <h2 id="modalTitle">勝利！</h2>
-      <p id="modalText">相手のライフポイントを0にした。</p>
-      <button id="playAgainBtn">もう一度対戦</button>
-    </div>
-  </div>
-
-  <script src="game.js"></script>
-</body>
-</html>
+<body><div id="app">
+<div class="top"><div class="brand"><b>D</b>UEL TEXTS</div><div class="life"><div class="lifeBox enemy"><small>ENEMY</small><strong id="enemyLife">4000</strong></div><div class="phase" id="phase">YOUR TURN</div><div class="lifeBox you"><small>YOU</small><strong id="playerLife">4000</strong></div></div></div>
+<div class="board"><div class="field"></div><div class="zoneLabel enemyLabel">ENEMY FIELD</div><div class="row enemyRow" id="enemyField"></div><div class="row playerRow" id="playerField"></div><div class="zoneLabel playerLabel">YOUR FIELD</div><div class="log" id="log"></div></div>
+<div class="hand"><div class="handTitle"><strong id="handCount">手札 5</strong><span>MAIN DECK</span></div><div class="handCards" id="hand"></div><div class="actions"><button id="summonBtn" class="primary" disabled>召喚</button><button id="attackBtn" disabled>攻撃</button><button id="spellBtn" disabled>魔法発動</button><button id="endBtn">ターン終了</button></div></div>
+</div><div class="modal" id="modal"><div class="modalContent"><h1 id="resultTitle">VICTORY</h1><p id="resultText">相手のライフポイントが0になった</p><button onclick="resetGame()">もう一度</button></div></div>
+<script>
+const cards=[
+{name:'黒炎竜',icon:'🐉',atk:1800,def:1200,type:'monster',text:'炎を操る若き竜。'},
+{name:'星影騎士',icon:'⚔️',atk:1500,def:1300,type:'monster',text:'星の力で闇を切り裂く。'},
+{name:'蒼海の守護者',icon:'🐚',atk:1400,def:1800,type:'monster',text:'海の守り手。'},
+{name:'雷獅王',icon:'2100',def:900,atk:2100,type:'monster',text:'全身から雷を放つ獅子。'},
+{name:'炎の一撃',icon:'🔥',atk:500,def:0,type:'spell',text:'相手に500ダメージ。'},
+{name:'古代の知恵',icon:'📜',atk:300,def:0,type:'spell',text:'カードを1枚ドロー。'},
+{name:'攻撃の罠',icon:'◆',atk:800,def:0,type:'trap',text:'相手モンスターを破壊。'}
+];
+let state;
+function freshDeck(){return [...cards,...cards].sort(()=>Math.random()-.5)}
+function resetGame(){state={pLife:4000,eLife:4000,deck:freshDeck(),eDeck:freshDeck(),hand:[],eHand:[],field:[],eField:[],selected:null,turn:'player',summoned:false,ended:false};for(let i=0;i<5;i++)draw('p');for(let i=0;i<3;i++)draw('e');document.getElementById('modal').classList.remove('show');render()}
+function draw(who){let deck=who==='p'?state.deck:state.eDeck, hand=who==='p'?state.hand:state.eHand;if(deck.length){hand.push(deck.pop())}}
+function cardEl(c,back=false,owner='p',idx=-1){let el=document.createElement('div');el.className='card '+(back?'back':c.type==='spell'?'magic':c.type==='trap'?'trap':'');if(!back){el.innerHTML=`<div class="name">${c.name}</div><div class="art">${c.icon}</div><div class="stats">${c.type==='monster'?'<span>ATK '+c.atk+'</span><span>DEF '+c.def+'</span>':c.type==='spell'?'<span>SPELL</span>':'<span>TRAP</span>'}</div><div class="text">${c.text}</div>`;el.onclick=()=>selectCard(owner,idx)}return el}
+function selectCard(owner,idx){if(state.turn!=='player'||owner!=='p')return;state.selected=idx;render()}
+function render(){document.getElementById('playerLife').textContent=state.pLife;document.getElementById('enemyLife').textContent=state.eLife;document.getElementById('handCount').textContent='手札 '+state.hand.length;let hand=document.getElementById('hand');hand.innerHTML='';state.hand.forEach((c,i)=>{let el=cardEl(c,false,'p',i);if(state.selected===i)el.classList.add('selected');hand.appendChild(el)});
+['enemyField','playerField'].forEach(id=>document.getElementById(id).innerHTML='');state.field.forEach(c=>document.getElementById('playerField').appendChild(cardEl(c,false,'p')));state.eField.forEach(c=>document.getElementById('enemyField').appendChild(cardEl(c,true,'e')));
+let c=state.selected!=null?state.hand[state.selected]:null;document.getElementById('summonBtn').disabled=!(c&&c.type==='monster'&&!state.summoned&&state.field.length<5);document.getElementById('spellBtn').disabled=!(c&&c.type!=='monster');document.getElementById('attackBtn').disabled=!(state.field.length>0);}
+function addLog(s){let log=document.getElementById('log');let d=document.createElement('div');d.textContent=s;log.prepend(d)}
+function endTurn(){if(state.turn!=='player')return;state.turn='enemy';state.summoned=false;document.getElementById('phase').textContent='ENEMY TURN';render();setTimeout(enemyTurn,700)}
+function enemyTurn(){if(state.eLife<=0||state.pLife<=0)return;if(state.eField.length<3&&state.eHand.length){let i=state.eHand.findIndex(c=>c.type==='monster');if(i>=0){let c=state.eHand.splice(i,1)[0];state.eField.push(c);addLog('相手が「'+c.name+'」を召喚');}}
+if(state.eField.length){for(let c of state.eField){if(state.field.length){let target=[...state.field].sort((a,b)=>b.atk-a.atk)[0];if(c.atk>=target.atk){state.field.splice(state.field.indexOf(target),1);state.pLife-=Math.max(0,c.atk-target.atk)}else state.eLife-=target.atk-c.atk}else{state.pLife-=c.atk}}}
+render();if(checkEnd())return;setTimeout(()=>{state.turn='player';state.summoned=false;document.getElementById('phase').textContent='YOUR TURN';draw('p');draw('e');render();addLog('ターン開始');},900)}
+document.getElementById('summonBtn').onclick=()=>{let i=state.selected,c=state.hand[i];if(!c||c.type!='monster'||state.summoned)return;state.hand.splice(i,1);state.field.push(c);state.summoned=true;state.selected=null;addLog('「'+c.name+'」を召喚');render()};
+document.getElementById('spellBtn').onclick=()=>{let i=state.selected,c=state.hand[i];if(!c||c.type=='monster')return;state.hand.splice(i,1);state.selected=null;if(c.type=='spell'&&c.name=='炎の一撃'){state.eLife-=500;addLog('炎の一撃！ 相手に500ダメージ')}else if(c.name=='古代の知恵'){draw('p');addLog('古代の知恵でカードをドロー')}else{if(state.eField.length){state.eField.shift();addLog('罠発動！相手モンスターを破壊')}else addLog('罠は何も引き起こさなかった')}render();checkEnd()};
+document.getElementById('attackBtn').onclick=()=>{if(!state.field.length)return;let strongest=[...state.field].sort((a,b)=>b.atk-a.atk)[0];if(state.eField.length){let weakest=[...state.eField].sort((a,b)=>a.atk-b.atk)[0];if(strongest.atk>=weakest.atk){state.eField.splice(state.eField.indexOf(weakest),1);state.eLife-=Math.max(0,strongest.atk-weakest.atk);addLog(strongest.name+'が攻撃！モンスター破壊')}else{state.pLife-=weakest.atk-strongest.atk;addLog(strongest.name+'は押し負けた')}}else{state.eLife-=strongest.atk;addLog(strongest.name+'が直接攻撃！ '+strongest.atk)}render();checkEnd()};
+document.getElementById('endBtn').onclick=endTurn;
+function checkEnd(){if(state.eLife<=0||state.pLife<=0){let win=state.eLife<=0;document.getElementById('resultTitle').textContent=win?'VICTORY':'DEFEAT';document.getElementById('resultText').textContent=win?'相手のライフポイントが0になった':'ライフポイントが0になった';document.getElementById('modal').classList.add('show');return true}return false}
+resetGame();
+</script></body></html>
