@@ -36,7 +36,7 @@ function render(){
   $('#myStatus').textContent=state.my?'行動可能':'待機中';
   $('#myHand').innerHTML=state.myHand.map(card=>`<span class="hand-card" title="${card.name}">${card.name}</span>`).join('');
   $('#summonBtn').disabled=!state.my||locked||state.myHand.length===0||state.myMonsters.every(Boolean)||state.normalSummonUsed;
-  $('#attackBtn').disabled=!state.my||locked||state.playerAttackTurn===state.turn||!state.myMonsters.some(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
+  $('#attackBtn').disabled=!state.my||locked||state.turn===1||state.playerAttackUsed||!state.myMonsters.some(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
   $('#nextBtn').disabled=!state.my||locked;
 
   [...$('#oppMonsterZones').children].forEach((zone,index)=>{
@@ -91,7 +91,8 @@ function reset(){
    fieldBoostTurn:null,
    slaveUsedTurn:null,
    playerAttackTurn:null,
-    normalSummonUsed:false,
+   playerAttackUsed:false,
+   normalSummonUsed:false,
     myHand:[{name:'ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ',atk:3000,def:700,type:'monster'}],
     myMonsters:[null,null,null,null]
   };
@@ -179,10 +180,10 @@ function performOpponentAction(action){
   render();
 }
 function performPlayerAttacks(){
-  if(!state.my||state.playerAttackTurn===state.turn)return;
+  if(!state.my||state.turn===1||state.playerAttackUsed)return;
   const soldier=state.myMonsters.find(monster=>monster&&monster.name==='ｶｵｽ･ﾏｼﾞｯｸ･ｿﾙｼﾞｬｰ');
   if(!soldier)return;
-  state.playerAttackTurn=state.turn;
+  state.playerAttackUsed=true;
   for(let attack=0;attack<2&&state.lp[1]>0;attack++){
    const hope=state.oppMonsters.find(monster=>monster&&monster.name==='Z希望皇ホープ');
    if(hope&&state.hopeNegatedTurn!==state.turn){
@@ -225,7 +226,7 @@ function finishOpponentTurn(){
    }
   }
   checkWin();
-  if(state.lp[0]>0){state.turn++;state.my=true;state.normalSummonUsed=false;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
+  if(state.lp[0]>0){state.turn++;state.my=true;state.normalSummonUsed=false;state.playerAttackUsed=false;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
   render();
 }
 function runOpponentAI(){
@@ -265,7 +266,7 @@ $('#summonBtn').onclick=()=>{
  render();
 };
 $('#attackBtn').onclick=()=>{
- if(!state.my||locked||state.playerAttackTurn===state.turn)return;
+ if(!state.my||locked||state.turn===1||state.playerAttackUsed)return;
  performPlayerAttacks();
 };
 $('#nextBtn').onclick=()=>{
