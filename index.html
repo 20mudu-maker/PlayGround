@@ -100,7 +100,6 @@ function reset(){
   addLog(playerStarts?'先攻：あなたのターン':'後攻：相手のターン');
   render();
   if(!playerStarts)startOpponentTurn();
-   else performPlayerAttacks();
 }
 
 function evaluateOpponentActions(){
@@ -228,7 +227,6 @@ function finishOpponentTurn(){
   checkWin();
   if(state.lp[0]>0){state.turn++;state.my=true;state.normalSummonUsed=false;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
   render();
-  if(state.my&&state.lp[1]>0)performPlayerAttacks();
 }
 function runOpponentAI(){
   if(state.lp[0]<=0||state.lp[1]<=0){checkWin();return;}
@@ -264,7 +262,6 @@ $('#summonBtn').onclick=()=>{
  state.myMonsters[slot]={name:card.name,atk:card.atk,def:card.def};
  state.normalSummonUsed=true;
   addLog(`あなた：${card.name}を手札から召喚（ATK ${card.atk} / DEF ${card.def}）`);
- performPlayerAttacks();
  render();
 };
 $('#attackBtn').onclick=()=>{
