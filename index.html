@@ -85,6 +85,8 @@ function reset(){
    hopeNegatedTurn:null,
    oppMonsters:[null,null,null,null],
    oppFieldSpell:null,
+   normalSummonedTurn:null,
+   fieldBoostTurn:null,
    slaveUsedTurn:null,
    myMonsters:[null,null,null,null]
   };
@@ -95,91 +97,117 @@ function reset(){
   if(!playerStarts)startOpponentTurn();
 }
 
+function evaluateOpponentActions(){
+  const actions=[];
+  const freeSlot=state.oppMonsters.findIndex(monster=>monster===null);
+  const board=state.oppMonsters.filter(Boolean);
+  const hasEleven=board.some(monster=>monster.name==='ZWｲﾚｳﾞﾝ自在天灼');
+  const defTotal=board.reduce((sum,monster)=>sum+monster.def,0)+state.myMonsters.filter(Boolean).reduce((sum,monster)=>sum+monster.def,0);
+  const lifePressure=1-state.lp[1]/8000;
+
+  if(!state.oppFieldSpell&&state.oppHand.some(card=>card.type==='spell')){
+   actions.push({kind:'field',score:66+(hasEleven?22:0)+lifePressure*8});
+  }
+  if(freeSlot>=0&&state.oppTurnCount===3&&!state.hopeSummoned&&state.oppHand.some(card=>card.name==='Z希望皇ホープ')){
+   actions.push({kind:'hope',score:105+(state.lp[0]<3000?5:0)});
+  }
+  if(freeSlot>=0&&state.normalSummonedTurn!==state.turn&&state.oppHand.some(card=>card.name==='ZWｲﾚｳﾞﾝ自在天灼')){
+   actions.push({kind:'summon',score:76+(board.length===0?8:0)+lifePressure*8});
+  }
+  if(freeSlot>=0&&state.oppFieldSpell&&state.slaveUsedTurn!==state.turn&&state.oppHand.some(card=>card.name==='スレイブニール')){
+   actions.push({kind:'slave',score:70+(state.lp[0]<3000?12:0)});
+  }
+  if(state.oppFieldSpell&&state.fieldBoostTurn!==state.turn&&hasEleven&&defTotal>0){
+   actions.push({kind:'boost',score:84+Math.min(20,defTotal/100)});
+  }
+  actions.sort((a,b)=>b.score-a.score);
+  return actions[0]||null;
+}
+function performOpponentAction(action){
+  const slot=state.oppMonsters.findIndex(monster=>monster===null);
+  if(action.kind==='field'){
+   const index=state.oppHand.findIndex(card=>card.type==='spell');
+   if(index>=0){
+    state.oppFieldSpell=state.oppHand.splice(index,1)[0];
+    addLog(`相手：${state.oppFieldSpell.name}を発動し、フィールド魔法ゾーンに配置`);
+   }
+  }else if(action.kind==='hope'&&slot>=0){
+   const index=state.oppHand.findIndex(card=>card.name==='Z希望皇ホープ');
+   if(index>=0){
+    state.oppHand.splice(index,1);
+    state.oppMonsters[slot]={name:'Z希望皇ホープ',atk:2500,def:2000};
+    state.hopeSummoned=true;
+    addLog('相手：3回目の相手ターン！Z希望皇ホープを特殊召喚（ATK 2500 / DEF 2000）');
+   }
+  }else if(action.kind==='summon'&&slot>=0){
+   const index=state.oppHand.findIndex(card=>card.name==='ZWｲﾚｳﾞﾝ自在天灼');
+   if(index>=0){
+    const card=state.oppHand.splice(index,1)[0];
+    state.oppMonsters[slot]={name:card.name,atk:card.atk,def:card.def};
+    state.normalSummonedTurn=state.turn;
+    addLog(`相手：${card.name}を手札から通常召喚（ATK ${card.atk} / DEF ${card.def}）`);
+   }
+  }else if(action.kind==='slave'&&slot>=0){
+   const index=state.oppHand.findIndex(card=>card.name==='スレイブニール');
+   if(index>=0){
+    state.oppHand.splice(index,1);
+    state.oppMonsters[slot]={name:'スレイブニール',atk:1900,def:100};
+    state.slaveUsedTurn=state.turn;
+    addLog('相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果！手札からスレイブニールを特殊召喚（ATK 1900 / DEF 100）');
+   }
+  }else if(action.kind==='boost'){
+   const myDef=state.myMonsters.filter(Boolean).reduce((sum,monster)=>sum+monster.def,0);
+   const oppDef=state.oppMonsters.filter(Boolean).reduce((sum,monster)=>sum+monster.def,0);
+   const target=state.oppMonsters.find(monster=>monster&&monster.name==='ZWｲﾚｳﾞﾝ自在天灼');
+   state.fieldBoostTurn=state.turn;
+   if(target){
+    const bonus=myDef+oppDef;
+    target.atk=2350+bonus;
+    addLog(`相手：フィールドDEF強化！自分DEF ${myDef}＋相手DEF ${oppDef}。${target.name}自身のATKが${bonus}アップして${target.atk}に`);
+   }
+  }
+  render();
+}
+function finishOpponentTurn(){
+  const attackers=state.oppMonsters.filter(Boolean).sort((a,b)=>b.atk-a.atk);
+  if(attackers.length===0){
+   addLog('相手：攻撃可能なモンスターがいません');
+  }else{
+   for(const monster of attackers){
+    if(state.lp[0]<=0)break;
+    const damage=Math.min(state.lp[0],monster.atk);
+    state.lp[0]-=damage;
+    addLog(`相手：${monster.name}の攻撃！ あなたに${damage}ダメージ`);
+   }
+  }
+  checkWin();
+  if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
+  render();
+}
+function runOpponentAI(){
+  if(state.lp[0]<=0||state.lp[1]<=0){checkWin();return;}
+  const action=evaluateOpponentActions();
+  if(action){
+   performOpponentAction(action);
+   setTimeout(runOpponentAI,220);
+   return;
+  }
+  finishOpponentTurn();
+}
 function startOpponentTurn(){
   locked=true;
   state.oppTurnCount++;
   if(state.oppDeck.length>0&&state.oppHand.length<2){
    const drawnCardIndex=Math.floor(Math.random()*state.oppDeck.length);
-   state.oppHand.push(state.oppDeck.splice(drawnCardIndex,1)[0]);
+   const card=state.oppDeck.splice(drawnCardIndex,1)[0];
+   state.oppHand.push(card);
+   addLog(`相手：カードを1枚ドロー（手札 ${state.oppHand.length}枚）`);
+  }else if(state.oppDeck.length===0){
+   addLog('相手：デッキがなく、ドローできません');
   }
   render();
-  setTimeout(()=>{
-   if(!state.oppCard)return;
-   const handIndex=state.oppHand.findIndex(card=>card.name===state.oppCard.name);
-   const slot=state.oppMonsters.findIndex(monster=>monster===null);
-   if(handIndex>=0&&slot>=0){
-    state.oppHand.splice(handIndex,1);
-    state.oppMonsters[slot]={name:state.oppCard.name,atk:2350,def:311};
-    addLog(`相手：${state.oppCard.name}をモンスターゾーンに召喚`);
-    render();
-   }
-  },350);
-  setTimeout(()=>{
-   if(state.oppTurnCount===3&&!state.hopeSummoned){
-    const hopeIndex=state.oppHand.findIndex(card=>card.name==='Z希望皇ホープ');
-    const slot=state.oppMonsters.findIndex(monster=>monster===null);
-    if(hopeIndex>=0&&slot>=0){
-     state.oppHand.splice(hopeIndex,1);
-     state.oppMonsters[slot]={name:'Z希望皇ホープ',atk:2500,def:2000};
-     state.hopeSummoned=true;
-     addLog('相手：デュエル中の3回目のターン！Z希望皇ホープを特殊召喚（ATK 2500 / DEF 2000）');
-     render();
-    }else if(hopeIndex>=0){
-     addLog('相手：モンスターゾーンが空いていないためZ希望皇ホープを特殊召喚できません');
-    }
-   }
-  },430);
-  setTimeout(()=>{
-   if(!state.oppFieldSpell)return;
-   if(state.slaveUsedTurn===state.turn)return;
-   const slaveIndex=state.oppHand.findIndex(card=>card.name==='スレイブニール');
-   const slot=state.oppMonsters.findIndex(monster=>monster===null);
-   if(slaveIndex>=0&&slot>=0){
-    state.oppHand.splice(slaveIndex,1);
-    state.oppMonsters[slot]={name:'スレイブニール',atk:1900,def:100};
-    state.slaveUsedTurn=state.turn;
-    addLog('相手：ZVｾﾞｱﾙﾊﾞｰｻｽの効果！手札からスレイブニールを特殊召喚（ATK 1900 / DEF 100）');
-    render();
-   }
-  },500);
-  setTimeout(()=>{
-   if(!state.oppFieldSpell){
-    addLog('相手：フィールドDEF強化はフィールド魔法がないため発動しません');
-    render();
-    return;
-   }
-   const myMonsters=state.myMonsters.filter(Boolean);
-   const oppMonsters=state.oppMonsters.filter(Boolean);
-   if(myMonsters.length===0&&oppMonsters.length===0){
-    addLog('相手：フィールドDEF強化はフィールド上にモンスターがないため発動しません');render();return;
-   }
-   const myDefTotal=myMonsters.reduce((total,monster)=>total+monster.def,0);
-   const oppDefTotal=oppMonsters.reduce((total,monster)=>total+monster.def,0);
-   oppMonsters.forEach(monster=>{
-    monster.atk=monster.name==='スレイブニール'?1900:2350;
-   });
-   const effectMonster=oppMonsters.find(monster=>monster.name==='ZWｲﾚｳﾞﾝ自在天灼');
-   addLog(`相手：フィールドDEF強化を発動！ 自分DEF ${myDefTotal}＋相手DEF ${oppDefTotal}`);
-   if(effectMonster){
-    effectMonster.atk+=myDefTotal+oppDefTotal;
-    addLog(`相手：${effectMonster.name}自身のATKが${myDefTotal+oppDefTotal}アップし、${effectMonster.atk}になった`);
-   }
-   render();
-  },650);
-  setTimeout(()=>{
-   const attackers=state.oppMonsters.filter(Boolean);
-   if(attackers.length===0){
-    if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}render();return;
-   }
-   attackers.forEach(monster=>{
-    state.lp[0]=Math.max(0,state.lp[0]-monster.atk);
-    addLog(`相手：${monster.name}の攻撃！ あなたに${monster.atk}ダメージ`);
-   });
-   checkWin();
-   if(state.lp[0]>0){state.turn++;state.my=true;locked=false;addLog(`ターン ${state.turn}：あなたのターン`)}
-   render();
-  },950);
-}
+  setTimeout(runOpponentAI,300);
+ }
 $('#attackBtn').onclick=()=>{
  if(!state.my||locked)return;
  const hope=state.oppMonsters.find(monster=>monster&&monster.name==='Z希望皇ホープ');
