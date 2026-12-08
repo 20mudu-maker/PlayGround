@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>DUEL NEXUS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <section class="topbar">
+      <div class="brand"><span class="brand-mark">N</span><div><b>DUEL</b><small>NEXUS</small></div></div>
+      <div class="phase-pill"><span id="turnLabel">ターン 1</span><i></i><strong id="phaseLabel">メインフェイズ</strong></div>
+      <button id="menuBtn" class="icon-btn" aria-label="メニュー">≡</button>
+    </section>
+
+    <section class="duelfield">
+      <aside class="player enemy">
+        <div class="portrait"><div class="avatar"></div><div class="level">LV. 10</div></div>
+        <div class="player-info"><strong>AI デュエリスト</strong><div class="lp"><span>8000</span><small>LP</span></small></div></div>
+      </aside>
+
+      <div class="board">
+        <div class="enemy-hand" id="enemyHand"></div>
+
+        <div class="zones enemy-zones">
+          <div class="zone label-zone"><small>魔/罠</small><div class="spell-row" id="enemySpells"></div></div>
+          <div class="zone label-zone"><small>モンスター</small><div class="monster-row" id="enemyMonsters"></div></div>
+        </div>
+
+        <div class="field-divider"><span>対戦フィールド</span></div>
+
+        <div class="zones player-zones">
+          <div class="zone label-zone"><small>モンスター</small><div class="monster-row" id="playerMonsters"></div></div>
+          <div class="zone label-zone"><small>魔/罠</small><div class="spell-row" id="playerSpells"></div></div>
+        </div>
+
+        <div class="player-hand" id="playerHand"></div>
+      </div>
+
+      <aside class="player self">
+        <div class="portrait"><div class="avatar hero"></div><div class="level">LV. 12</div></div>
+        <div class="player-info"><strong>プレイヤー</strong><div class="lp"><span>8000</span><small>LP</small></div></div>
+      </aside>
+    </section>
+
+    <footer class="controlbar">
+      <button id="deckBtn" class="side-control"><span class="deck-icon"></span><small>デッキ</small><b id="deckCount">20</b></button>
+      <div class="main-actions">
+        <button id="summonBtn" class="action-btn" disabled><span>召喚</span></button>
+        <button id="attackBtn" class="action-btn" disabled><span>攻撃</span></button>
+        <button id="phaseBtn" class="action-btn primary"><span>フェイズ終了</span></button>
+      </div>
+      <button id="graveBtn" class="side-control"><span class="grave-icon">G</span><small>墓地</small><b id="graveCount">0</b></button>
+    </footer>
+
+    <div id="log" class="game-log">デュエル開始！ 手札からカードを選択してください。</div>
+  </main>
+
+  <div id="menu" class="modal hidden">
+    <div class="modal-card"><h2>メニュー</h2><button id="restartBtn">デュエルを最初から</button><button id="closeMenuBtn">閉じる</button></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
