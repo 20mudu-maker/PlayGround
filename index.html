@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>DUEL ARENA — 遊戯王式カードバトル</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand"><span class="eye">◇</span><b>DUEL ARENA</b><small>決闘開始</small></div>
+      <div class="turn-center"><span id="phaseText">DRAW PHASE</span><strong id="turnCount">ターン 1</strong></div>
+      <button id="menuBtn" class="icon-btn" aria-label="メニュー">☰</button>
+    </header>
+
+    <section class="duel-board">
+      <aside class="player-panel enemy-panel">
+        <div class="avatar enemy-avatar"><span>闇</span></div>
+        <div class="player-meta"><small>CPU</small><h2>闇のデュエリスト</h2></div>
+        <div class="lp enemy-lp"><small>LP</strong></small><strong id="enemyLP">8000</strong></div>
+      </aside>
+
+      <aside class="field enemy-field" id="enemyField">
+        <div class="deck-stack enemy-deck"><span id="enemyDeckCount">20</span></div>
+        <div class="card-row enemy-monsters" id="enemyMonsters"></div>
+        <div class="spell-row" id="enemySpells"></div>
+      </aside>
+
+      <div class="battle-divider"><span>✦</span><div></div><span>✦</span></div>
+
+      <aside class="field player-field">
+        <div class="deck-stack player-deck"><span id="playerDeckCount">20</span></div>
+        <div class="spell-row" id="playerSpells"></div>
+        <div class="card-row player-monsters" id="playerMonsters"></div>
+      </aside>
+
+      <aside class="player-panel self-panel">
+        <div class="avatar self-avatar"><span>光</span></div>
+        <div class="player-meta"><small>PLAYER</small><h2>あなた</h2></div>
+        <div class="lp self-lp"><small>LP</small><strong id="playerLP">8000</strong></div>
+      </aside>
+
+      <section class="hand-area">
+        <div class="phase-strip">
+          <button class="phase active" data-phase="draw">ドロー</button>
+          <button class="phase" data-phase="main">メイン</button>
+          <button class="phase" data-phase="battle">バトル</button>
+          <button class="phase end" id="endTurn">ターン終了</button>
+        </div>
+        <div class="hand" id="playerHand"></div>
+      </section>
+    </section>
+
+    <div class="log-wrap"><div id="battleLog">フィールドがセットされました。ターン終了ボタンで相手ターンへ進みます。</div></div>
+  </main>
+
+  <div id="cardModal" class="card-modal hidden"><div class="modal-backdrop"></div><div class="modal-card" id="modalCard"></div></div>
+  <div id="gameOver" class="game-over hidden"><div><small>DUEL RESULT</small><h1 id="resultTitle">勝利</h1><p id="resultText"></p><button id="restartBtn">もう一度対決</button></div></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
