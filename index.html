@@ -79,7 +79,7 @@ function reset(){
    turn:1,my:playerStarts,lp:[8000,8000],
    oppCard:null,
    oppDeck:opponentDeck,
-   oppHand:opponentHand,
+   oppHand:opponentHand.slice(0,1),
    oppTurnCount:0,
    hopeSummoned:false,
    hopeNegatedTurn:null,
@@ -148,7 +148,11 @@ function performOpponentAction(action){
     addLog(`相手：${card.name}を手札から通常召喚（ATK ${card.atk} / DEF ${card.def}）`);
    }
   }else if(action.kind==='slave'&&slot>=0){
+   if(state.oppHand.length>=1){
+    state.oppHand[0]=null;
+   }
    state.oppHand.push({name:'スレイブニール',atk:1900,def:100,type:'monster'});
+   state.oppHand=state.oppHand.filter(Boolean).slice(-1);
    const index=state.oppHand.findIndex(card=>card.name==='スレイブニール');
    if(index>=0){
     state.oppHand.splice(index,1);
@@ -198,7 +202,7 @@ function runOpponentAI(){
 function startOpponentTurn(){
   locked=true;
   state.oppTurnCount++;
-  if(state.oppDeck.length>0&&state.oppHand.length<2){
+  if(state.oppDeck.length>0&&state.oppHand.length<1){
    const drawnCardIndex=Math.floor(Math.random()*state.oppDeck.length);
    const card=state.oppDeck.splice(drawnCardIndex,1)[0];
    state.oppHand.push(card);
