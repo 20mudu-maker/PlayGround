@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yu-Gi-Oh! テキストカード</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand"><span class="eye">◉</span><div><small>DUEL TERMINAL</small><b>テキストカード</b></div></div>
+  <button id="restart" class="icon-btn" title="リスタート">↻</button>
+</header>
+<main>
+  <section class="opponent zone">
+    <div class="score"><div><small>ライフポイント</small><strong id="enemyLp">8000</strong></div><div class="lp-track"><i id="enemyLpBar"></i></div></div>
+    <div class="hand" id="enemyHand"></div>
+  </section>
+
+  <section class="board">
+    <div class="field-label">相手フィールド</div>
+    <div class="field" id="enemyField"></div>
+    <div class="battle-log" id="log">ターンを開始せよ。</div>
+    <div class="field" id="playerField"></div>
+    <div class="field-label">自分フィールド</div>
+  </section>
+
+  <section class="player zone">
+    <div class="hand-wrap"><div class="hand" id="playerHand"></div></div>
+    <div class="controls">
+      <div class="score"><div><small>ライフポイント</small><strong id="playerLp">8000</strong></div><div class="lp-track"><i id="playerLpBar"></i></div></div>
+      <button id="phaseBtn" class="phase-btn"><span>フェイズ</span><b>メインフェイズ 1</b><em>ターン終了</em></button>
+    </div>
+  </section>
+</main>
+</div>
+<div id="toast" role="status"></div>
+<script src="game.js"></script>
+</body>
+</html>
