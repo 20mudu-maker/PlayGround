@@ -7,13 +7,14 @@ const CARD=[
 {name:'真紅眼の黒竜',type:'monster',atk:2400,def:2000,icon:'🐲',text:'高い戦闘力を誇る黒竜。'},
 {name:'エルフの剣士',type:'monster',atk:1400,def:1200,icon:'🗡️',text:'森を守るエルフの剣士。'},
 {name:'メタルドラゴン',type:'monster',atk:1700,def:1400,icon:'🤖',text:'鋼の鎧をまとったドラゴン。'},
+{name:'ラストバランス',type:'monster',atk:4000,def:4000,icon:'⚔️',text:'罪禍の三幻魔－降雷皇ハモン。特殊召喚できる間は効果発動を封じる。'},
 {name:'サンダー・ボルト',type:'spell',atk:0,def:0,icon:'⚡',text:'相手フィールドを一掃する雷の魔法。'},
 {name:'黒魔術の連撃',type:'spell',atk:0,def:0,icon:'📖',text:'カードを2枚ドローする魔法。'},
 {name:'聖なる結界',type:'trap',atk:0,def:0,icon:'✨',text:'相手モンスターを選んで破壊する罠。'},
 {name:'バリア・ブレイク',type:'trap',atk:0,def:0,icon:'🛡️',text:'相手の攻撃を無効にする罠。'}
 ];
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-function makeDeck(){return shuffle(Array.from({length:18},(_,i)=>({...CARD[i%CARD.length],uid:Math.random().toString(36).slice(2)})))}
+function makeDeck(){return shuffle(Array.from({length:22},(_,i)=>({...CARD[i%CARD.length],uid:Math.random().toString(36).slice(2)})))}
 function init(){deck=makeDeck();enemyDeck=makeDeck();hand=deck.splice(0,5);enemyHand=enemyDeck.splice(0,5);field=[];enemyField=[];lp=8000;enemyLp=8000;turn='player';phase=1;selected=null;gameOver=false;enemyAct=false;$('#log').textContent='ターンを開始せよ。';render()}
 function cardHTML(c,where='hand',mode='attack'){if(!c)return'';return `<div class="card ${c.type} ${where==='field'?'in-field':''} ${mode==='defense'?'defense':''}" data-uid="${c.uid}" title="${c.text}"><div class="card-name">${c.name}</div><div class="card-art">${c.icon}</div><div class="card-text">${c.text}</div>${c.type==='monster'?`<div class="card-stats">${c.atk}/${c.def}</div>`:''}</div>`}
 function render(){
