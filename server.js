@@ -3,7 +3,10 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const port = Number(process.env.PORT || 3002);
+const port = Number(process.env.PORT || 3000);
+const staticDir = fs.existsSync(path.join(__dirname, 'dist', 'index.html'))
+  ? path.join(__dirname, 'dist')
+  : __dirname;
 const rooms = new Map();
 
 function broadcast(code, message, except) {
@@ -50,8 +53,8 @@ const lobbyClients = new Set();
 
 const server = http.createServer((req, res) => {
   const url = req.url === '/' ? '/index.html' : req.url;
-  const file = path.join(__dirname, path.normalize(url).replace(/^\/+/, ''));
-  if (!file.startsWith(__dirname)) return res.writeHead(403).end();
+  const file = path.resolve(staticDir, '.' + path.normalize(url).replace(/^\/+/, '/'));
+  if (!file.startsWith(staticDir + path.sep) && file !== staticDir) return res.writeHead(403).end();
   fs.readFile(file, (err, data) => {
     if (err) return res.writeHead(404).end('Not found');
     const type = file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : 'application/octet-stream';
