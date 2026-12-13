@@ -26,6 +26,28 @@ function createState(code) {
   };
 }
 
+function roomList() {
+  return [...rooms.entries()].map(([code, room]) => ({
+    code,
+    players: room.players.length,
+    started: room.started
+  })).sort((a, b) => b.code.localeCompare(a.code));
+}
+
+function broadcastRoomList() {
+  const message = JSON.stringify({ type: 'roomList', rooms: roomList() });
+  for (const room of rooms.values()) {
+    for (const client of room.clients) {
+      if (client.readyState === 1) client.send(message);
+    }
+  }
+  for (const client of lobbyClients) {
+    if (client.readyState === 1) client.send(message);
+  }
+}
+
+const lobbyClients = new Set();
+
 const server = http.createServer((req, res) => {
   const url = req.url === '/' ? '/index.html' : req.url;
   const file = path.join(__dirname, path.normalize(url).replace(/^\/+/, ''));
@@ -91,12 +113,18 @@ function frame(payload, opcode = 1) {
 }
 
 function handle(client, msg) {
+  if (msg.type === 'list') {
+    lobbyClients.add(client);
+    return client.send(JSON.stringify({type:'roomList',rooms:roomList()}));
+  }
   if (msg.type === 'create') {
     let code;
     do code = String(Math.floor(100000 + Math.random() * 900000)); while (rooms.has(code));
     const room = createState(code); room.clients = new Set([client]); rooms.set(code, room);
     client.code = code; client.playerId = 'p1'; room.players.push('p1'); room.playerStates.p1 = {lp:8000,hand:[],field:[null,null,null,null]};
+    lobbyClients.delete(client);
     client.send(JSON.stringify({type:'room',code,playerId:'p1',players:1}));
+    broadcastRoomList();
   }
   if (msg.type === 'join') {
     const code = String(msg.code || '').replace(/\D/g,'').slice(0,6);
@@ -105,8 +133,10 @@ function handle(client, msg) {
     if (room.players.length >= 2) return client.send(JSON.stringify({type:'error',message:'ルームは満員です'}));
     if (client.code === code) return;
     room.clients.add(client); client.code = code; client.playerId = 'p2'; room.players.push('p2'); room.playerStates.p2 = {lp:8000,hand:[],field:[null,null,null,null]};
+    lobbyClients.delete(client);
     client.send(JSON.stringify({type:'room',code,playerId:'p2',players:2}));
     broadcast(code, {type:'players',players:2}, client);
+    broadcastRoomList();
   }
   if (msg.type === 'start') {
     const room = rooms.get(client.code);
@@ -117,6 +147,7 @@ function handle(client, msg) {
       room.turn = 1; room.phase = 0;
     }
     broadcast(client.code, {type:'started',state:room}, null);
+    broadcastRoomList();
   }
   if (msg.type === 'state') {
     const room = rooms.get(client.code);
@@ -132,13 +163,18 @@ function handle(client, msg) {
 }
 
 function leave(client) {
+  lobbyClients.delete(client);
   if (!client.code) return;
   const room = rooms.get(client.code);
   if (!room) return;
   room.clients.delete(client);
   room.players = room.players.filter(id => id !== client.playerId);
-  if (room.clients.size === 0) rooms.delete(client.code);
-  else broadcast(client.code, {type:'players',players:room.players.length});
+  if (room.clients.size === 0) {
+    rooms.delete(client.code);
+  } else {
+    broadcast(client.code, {type:'players',players:room.players.length});
+  }
+  broadcastRoomList();
 }
 
 server.listen(port, '0.0.0.0', () => console.log('MONO DUEL server on ' + port));
