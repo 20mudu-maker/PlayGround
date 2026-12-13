@@ -59,13 +59,30 @@ function finish(){let win=state.life[1]<=0;$('#modalTitle').textContent=win?'YOU
 
 const lobby=$('#lobby'), roomList=$('#roomList'), lobbyToast=$('#lobbyToast');
 let rooms=[];
+async function syncRooms(){
+ try{
+  const res=await fetch('/api/rooms',{cache:'no-store'});
+  if(!res.ok)return;
+  const data=await res.json();
+  rooms=Array.isArray(data.rooms)?data.rooms:[];
+  renderRooms();
+ }catch(e){toast('ROOM SERVER OFFLINE')}
+}
 function renderRooms(){roomList.innerHTML='';rooms.forEach(r=>{let row=document.createElement('div');row.className='room-row';row.innerHTML=`<div class="room-state">${r.players[0]=='2'?'FULL':'OPEN'}</div><div class="room-name"><strong>${r.name}</strong><small>HOST // ${r.host} · ${r.rank}</small></div><div class="room-code">${r.code}</div><button ${r.players[0]=='2'?'disabled':''}>${r.players[0]=='2'?'FULL':'JOIN'}</button>`;row.querySelector('button').onclick=()=>joinRoom(r.code);roomList.appendChild(row)});$('#roomCount').textContent=String(rooms.length).padStart(2,'0')+' ROOMS'}
 function toast(t){lobbyToast.textContent=t;lobbyToast.classList.add('show');setTimeout(()=>lobbyToast.classList.remove('show'),1800)}
 function joinRoom(code){if(code){lobby.classList.add('hidden');newGame();state.log='ROOM '+code+' // DUEL CONNECTED';render();toast('ROOM '+code+' CONNECTED')}}
 $('#joinCode').onclick=()=>joinRoom($('#roomCode').value.trim().toUpperCase());
-$('#createRoom').onclick=()=>{let code='MNC-'+Math.floor(10+Math.random()*89);rooms.unshift({code,name:'YOUR DUEL ROOM',host:'PLAYER '+String(Math.floor(100+Math.random()*900)),players:'1 / 2',rank:'CASUAL'});renderRooms();toast('ROOM '+code+' CREATED')};
+$('#createRoom').onclick=async()=>{
+ let code='MNC-'+Math.floor(10+Math.random()*89);
+ let host='PLAYER '+String(Math.floor(100+Math.random()*900));
+ try{
+  const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,name:'YOUR DUEL ROOM',host})});
+  if(!res.ok)throw new Error('create failed');
+  await syncRooms();toast('ROOM '+code+' CREATED');
+ }catch(e){toast('ROOM SERVER OFFLINE')}
+};
 $('#backToLobby').onclick=()=>{lobby.classList.remove('hidden')};
-$('#playerId').textContent='P-'+Math.floor(1000+Math.random()*9000);renderRooms();lobby.classList.remove('hidden');
+$('#playerId').textContent='P-'+Math.floor(1000+Math.random()*9000);syncRooms();setInterval(syncRooms,3000);lobby.classList.remove('hidden');
 $('#summonBtn').onclick=()=>{if(selected&&selected.type=='hand')summon(state.pMon.findIndex(v=>v===null));else log('手札のモンスターを選択してください')};
 $('#setBtn').onclick=setCard;
 $('#attackBtn').onclick=attack;
