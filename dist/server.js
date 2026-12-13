@@ -146,7 +146,9 @@ function handle(client, msg) {
       room.first = Math.random() < .5 ? 'p1' : 'p2';
       room.turn = 1; room.phase = 0;
     }
-    broadcast(client.code, {type:'started',state:room}, null);
+    for (const clientOfRoom of room.clients) {
+      if (clientOfRoom.readyState === 1) clientOfRoom.send(JSON.stringify({type:'started',state:room}));
+    }
     broadcastRoomList();
   }
   if (msg.type === 'state') {
