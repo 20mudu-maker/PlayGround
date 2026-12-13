@@ -103,6 +103,7 @@ function handle(client, msg) {
     const room = rooms.get(code);
     if (!room) return client.send(JSON.stringify({type:'error',message:'ルームが見つかりません'}));
     if (room.players.length >= 2) return client.send(JSON.stringify({type:'error',message:'ルームは満員です'}));
+    if (client.code === code) return;
     room.clients.add(client); client.code = code; client.playerId = 'p2'; room.players.push('p2'); room.playerStates.p2 = {lp:8000,hand:[],field:[null,null,null,null]};
     client.send(JSON.stringify({type:'room',code,playerId:'p2',players:2}));
     broadcast(code, {type:'players',players:2}, client);
