@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<div id="roomLobby" class="modal show"><div class="panel lobbyPanel"><h2>ONLINE ROOM MATCH</h2><p>ルーム一覧から参加するか、新しいルームを作成します。</p><button class="primary" onclick="createRoom()">＋ ルームを作成</button><div class="roomListHead"><h3>ルーム一覧</h3><button class="smallBtn" onclick="requestRoomList()">更新</button></div><div id="roomList" class="roomList"><div class="roomEmpty">一覧を取得中…</div></div><div class="joinCode"><input id="roomCode" aria-label="ルームコード" maxlength="6" inputmode="numeric" placeholder="ROOM CODE"><button onclick="joinRoom()">コードで参加</button></div></div></div>
+<div id="roomLobby" class="modal show"><div class="panel lobbyPanel"><h2>RANK MATCH</h2><p>ランクマッチ一覧から参加するか、新しいランクマッチを作成します。</p><button class="primary" onclick="createRoom()">＋ ランクマッチを作成</button><div class="roomListHead"><h3>ランクマッチ一覧</h3><button class="smallBtn" onclick="requestRoomList()">更新</button></div><div id="roomList" class="roomList"><div class="roomEmpty">一覧を取得中…</div></div><div class="joinCode"><input id="roomCode" aria-label="ルームコード" maxlength="6" inputmode="numeric" placeholder="ROOM CODE"><button onclick="joinRoom()">コードで参加</button></div></div></div>
 <div class="app">
 <header class="top"><div class="brand"><i>MONO</i>&nbsp;DUEL</div><div class="phases" id="phases"></div><div class="turn" id="turnLabel">待機中</div></header>
 <main class="board"><aside class="side"><div class="life"><b id="enemyLife">8000</b><span>ENEMY LP</span></div><div class="deck">DECK<br>24</div></aside>
