@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const port = Number(process.env.PORT || 3002);
+const port = Number(process.env.PORT || 3000);
 const rooms = new Map();
 
 function broadcast(code, message, except) {
