@@ -58,11 +58,7 @@ function endTurn(){state.phase=0;selected=null;state.turn++;state.summoned=false
 function finish(){let win=state.life[1]<=0;$('#modalTitle').textContent=win?'YOU WIN':'DUEL LOST';$('#modalText').textContent=win?'モノクロの結界を突破した。':'ライフが0になった。';$('#modal').classList.add('show')}
 
 const lobby=$('#lobby'), roomList=$('#roomList'), lobbyToast=$('#lobbyToast');
-let rooms=[
- {code:'MNC-01',name:'MONO ROOM',host:'灰色の番人',players:'1 / 2',rank:'RANK'},
- {code:'MNC-42',name:'NOIR MATCH',host:'白黒の騎士',players:'1 / 2',rank:'CASUAL'},
- {code:'MNC-07',name:'ZERO SYSTEM',host:'零式・銀狼',players:'2 / 2',rank:'RANK'}
-];
+let rooms=[];
 function renderRooms(){roomList.innerHTML='';rooms.forEach(r=>{let row=document.createElement('div');row.className='room-row';row.innerHTML=`<div class="room-state">${r.players[0]=='2'?'FULL':'OPEN'}</div><div class="room-name"><strong>${r.name}</strong><small>HOST // ${r.host} · ${r.rank}</small></div><div class="room-code">${r.code}</div><button ${r.players[0]=='2'?'disabled':''}>${r.players[0]=='2'?'FULL':'JOIN'}</button>`;row.querySelector('button').onclick=()=>joinRoom(r.code);roomList.appendChild(row)});$('#roomCount').textContent=String(rooms.length).padStart(2,'0')+' ROOMS'}
 function toast(t){lobbyToast.textContent=t;lobbyToast.classList.add('show');setTimeout(()=>lobbyToast.classList.remove('show'),1800)}
 function joinRoom(code){if(code){lobby.classList.add('hidden');newGame();state.log='ROOM '+code+' // DUEL CONNECTED';render();toast('ROOM '+code+' CONNECTED')}}
