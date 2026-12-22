@@ -48,10 +48,18 @@ const monsterDefs=[
 function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function irand(n){return Math.floor(rnd()*n)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=irand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-function makeMap(floor){seed=731+floor*991;map=[];for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++)map[y][x]=(x===0||y===0||x===W-1||y===H-1)?1:0}
-  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(rnd()<.16)map[y][x]=1;
-  for(let i=0;i<24;i++){let x=2+irand(W-4),y=2+irand(H-4);for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++)if(rnd()<.55&&y+yy>0&&y+yy<H-1&&x+xx>0&&x+xx<W-1)map[y+yy][x+xx]=0}
-  map[hero.y][hero.x]=0;
+function makeMap(floor){seed=731+floor*991;map=[];
+  // 真の迷路: 奇数マスを起点に、壁で区切った通路を掘り進める
+  for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++)map[y][x]=1}
+  let startX=1,startY=1;map[startY][startX]=0;
+  let stack=[[startX,startY]];
+  while(stack.length){let [cx,cy]=stack[stack.length-1];let dirs=shuffle([[2,0],[-2,0],[0,2],[0,-2]]);let moved=false;
+    for(let [dx,dy] of dirs){let nx=cx+dx,ny=cy+dy;if(nx>0&&ny>0&&nx<W-1&&ny<H-1&&map[ny][nx]===1){map[cy+dy/2][cx+dx/2]=0;map[ny][nx]=0;stack.push([nx,ny]);moved=true;break}}
+    if(!moved)stack.pop()
+  }
+  // 部屋感を出すため、階層ごとに少しだけ空間を追加する
+  for(let i=0;i<5+floor*2;i++){let x=1+irand(W-2),y=1+irand(H-2);if(map[y][x]===1){for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++)if(y+yy>0&&y+yy<H-1&&x+xx>0&&x+xx<W-1&&rnd()<.42)map[y+yy][x+xx]=0}}
+  hero.x=1;hero.y=1;map[hero.y][hero.x]=0;
   enemy=[];chests=[];items=[];
   let floorspace=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!map[y][x]&&(x!==hero.x||y!==hero.y))floorspace.push({x,y});floorspace=shuffle(floorspace);
   stairs=floorspace.pop();items=floorspace.splice(0,2).concat(floorspace.splice(0,1));chests=floorspace.splice(0,5);
