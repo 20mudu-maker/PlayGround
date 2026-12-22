@@ -30,9 +30,9 @@
 </div>
 <div class="modal" id="modal"><div class="panel-pop"><h2 id="modalTitle"></h2><p id="modalText"></p><div class="buttons" id="modalButtons"></div></div></div>
 <script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const canvas=$('#map'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
 const W=17,H=11,T=40;
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const floors=['スライムの洞窟','青い森の地下','まほうの迷宮','あくまの回廊','竜王の祭壇'];
 let seed=7,turn=1,gold=120,combat=null,busy=false;
 let hero={name:'勇者リック',hp:32,maxHp:32,mp:10,maxMp:10,atk:8,def:5,lv:3,x:1,y:9};
